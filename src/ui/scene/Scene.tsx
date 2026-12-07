@@ -43,7 +43,7 @@ function Floaters({
         .filter((event) => event.kind !== "day")
         .map((event, index) => {
           const place = placements.find((item) => item.shop.id === event.shopId) ?? placements[0];
-          const y = place.top - place.roof - 18 - (index % 3) * 26;
+          const y = Math.max(sceneSize.floaterTop, place.top - place.roof - 18) + (index % 3) * 26;
           return (
             <g key={event.id} className={styles.floater}>
               {event.kind === "sale" || event.kind === "cash" ? (

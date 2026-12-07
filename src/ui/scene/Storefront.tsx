@@ -71,9 +71,7 @@ function Shelf({
               fill={item.color}
               className={styles.stockBar}
             >
-              <title>
-                {item.name}: {item.qty} из {item.capacity} шт
-              </title>
+              <title>{`${item.name}: ${String(item.qty)} из ${String(item.capacity)} шт`}</title>
             </rect>
           </g>
         );

@@ -313,11 +313,43 @@
 
 @media (max-width: 1023px) {
   .gameTab {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stageColumn,
+  .sideColumn {
+    display: contents;
+  }
+
+  .stageColumn > :nth-child(1) {
+    order: 1;
+  }
+
+  .sideColumn > :nth-child(1) {
+    order: 2;
+  }
+
+  .stageColumn > :nth-child(2) {
+    order: 3;
+  }
+
+  .stageColumn > :nth-child(3) {
+    order: 4;
+  }
+
+  .sideColumn > :nth-child(2) {
+    order: 5;
   }
 }
 
 @media (max-width: 640px) {
+  .toastLines {
+    max-height: 6.2rem;
+    overflow-y: auto;
+    font-size: 0.82rem;
+  }
+
   .header {
     grid-template-columns: 1fr auto;
     gap: 0.5rem;

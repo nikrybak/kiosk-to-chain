@@ -11,6 +11,7 @@ export const sceneSize = {
   roadLine: 370,
   personHeight: 78,
   queueStep: 38,
+  floaterTop: 64,
 } as const;
 
 export type Building = {
