@@ -19,7 +19,7 @@
 - [x] P1.2 persistence: подключение `node:sqlite`, миграции, транзакции, все таблицы и индексы из SPEC 8
 - [x] P1.3 catalog и inventory: товары, остатки, цены, средняя себестоимость
 - [x] P1.4 ledger: проводка всех типов операций, totals и daily_totals за O(1), запрет минуса по деньгам и остатку
-- [ ] P1.5 нехватка денег по SPEC 4.4, флаг `partialWhenShort`
+- [x] P1.5 нехватка денег по SPEC 4.4, флаг `partialWhenShort`
 - [ ] P1.6 reports: результат за период по формуле SPEC 4.6 через накопленные суммы
 - [ ] P1.7 reconciliation: полная сверка, отчёт расхождений
 - [ ] P1.8 тест инвариантов: 200 seed-сценариев, сверка зелёная после каждого
@@ -78,3 +78,4 @@
 | 2026-12-07 17:45 | P1.2      | `npm run check` - exit 0, vitest 26/26, покрытие 100%: миграции с нуля, WAL, foreign_keys, CHECK на остаток и деньги, откат транзакции                  | feat: sqlite persistence            |
 | 2026-12-07 17:51 | P1.3      | `npm run check` - exit 0, vitest 42/42, покрытие 100%: средняя себестоимость, запрет минуса, вместимость, цены, keyset-поиск                            | feat: catalog and inventory         |
 | 2026-12-07 17:55 | P1.4      | `npm run check` - exit 0, vitest 52/52, покрытие 100%: все 6 типов операций, totals и daily_totals обновляются в той же транзакции, отказ без изменений | feat: ledger                        |
+| 2026-12-07 17:58 | P1.5      | `npm run check` - exit 0, vitest 58/58, покрытие 100%: отказ целиком с `purchase_rejected`, флаг `partialWhenShort`, решение в DECISIONS.md             | feat: cash shortage                 |

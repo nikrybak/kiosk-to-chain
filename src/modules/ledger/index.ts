@@ -35,3 +35,11 @@ export {
   type Scope,
   type Totals,
 } from "./types";
+export {
+  PurchaseService,
+  type PurchaseItem,
+  type PurchaseOutcome,
+  type PurchaseRequest,
+  type PurchaseTerms,
+  type PurchasingOptions,
+} from "./purchasing";

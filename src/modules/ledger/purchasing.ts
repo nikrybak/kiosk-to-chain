@@ -1,0 +1,122 @@
+import { getProduct, type ProductId } from "~/modules/catalog";
+import { accountingConfig } from "~/modules/config";
+import type { EventService, GameEvent } from "~/modules/events";
+import {
+  assertFits,
+  assertQuantity,
+  type InventoryService,
+  type ShopId,
+} from "~/modules/inventory";
+import { applyPercentDiscount, multiply, sum, type Kopecks } from "~/modules/money";
+
+import { EmptyOperationError } from "./errors";
+import type { LedgerService } from "./service";
+import type { LineDraft, Operation, OperationSource } from "./types";
+
+export type PurchaseItem = {
+  readonly productId: ProductId;
+  readonly qty: number;
+};
+
+export type PurchaseRequest = {
+  readonly day: number;
+  readonly shopId: ShopId;
+  readonly source: OperationSource;
+  readonly ruleId: number | null;
+  readonly items: readonly PurchaseItem[];
+};
+
+export type PurchaseTerms = {
+  readonly capacity: number;
+  readonly discountPercent: number;
+};
+
+export type PurchaseOutcome =
+  | { readonly status: "done"; readonly operation: Operation; readonly partial: boolean }
+  | {
+      readonly status: "rejected";
+      readonly need: Kopecks;
+      readonly have: Kopecks;
+      readonly event: GameEvent;
+    };
+
+export type PurchasingOptions = {
+  readonly partialWhenShort: boolean;
+};
+
+export class PurchaseService {
+  constructor(
+    private readonly ledger: LedgerService,
+    private readonly inventory: InventoryService,
+    private readonly events: EventService,
+    private readonly options: PurchasingOptions = {
+      partialWhenShort: accountingConfig.partialWhenShort,
+    },
+  ) {}
+
+  unitCost(productId: ProductId, terms: PurchaseTerms): Kopecks {
+    return applyPercentDiscount(getProduct(productId).supplierPrice, terms.discountPercent);
+  }
+
+  quote(request: PurchaseRequest, terms: PurchaseTerms): readonly LineDraft[] {
+    if (request.items.length === 0) {
+      throw new EmptyOperationError();
+    }
+    const planned = new Map<ProductId, number>();
+    return request.items.map((item) => {
+      assertQuantity(item.qty);
+      const stocked = this.inventory.require(request.shopId, item.productId);
+      const already = planned.get(item.productId) ?? 0;
+      assertFits({ ...stocked, qty: stocked.qty + already }, item.qty, terms.capacity);
+      planned.set(item.productId, already + item.qty);
+      return {
+        productId: item.productId,
+        qty: item.qty,
+        unitPrice: this.unitCost(item.productId, terms),
+      };
+    });
+  }
+
+  purchase(request: PurchaseRequest, terms: PurchaseTerms): PurchaseOutcome {
+    const lines = this.quote(request, terms);
+    const need = sum(lines.map((line) => multiply(line.unitPrice, line.qty)));
+    const have = this.ledger.cash();
+    const affordable = need <= have ? lines : this.shrink(lines, have);
+    if (affordable.length === 0) {
+      const event = this.events.record({
+        day: request.day,
+        shopId: request.shopId,
+        type: "purchase_rejected",
+        ruleId: request.ruleId,
+        productId: lines.length === 1 ? lines[0].productId : null,
+        payload: { need, have, units: lines.reduce((total, line) => total + line.qty, 0) },
+      });
+      return { status: "rejected", need, have, event };
+    }
+    const operation = this.ledger.post({
+      type: "purchase",
+      day: request.day,
+      shopId: request.shopId,
+      source: request.source,
+      ruleId: request.ruleId,
+      lines: affordable,
+    });
+    return { status: "done", operation, partial: affordable !== lines };
+  }
+
+  private shrink(lines: readonly LineDraft[], cash: Kopecks): readonly LineDraft[] {
+    if (!this.options.partialWhenShort) {
+      return [];
+    }
+    let left: number = cash;
+    const result: LineDraft[] = [];
+    for (const line of lines) {
+      const qty = Math.min(line.qty, Math.floor(left / line.unitPrice));
+      if (qty > 0) {
+        result.push({ ...line, qty });
+        left -= qty * line.unitPrice;
+      }
+    }
+    return result;
+  }
+}
