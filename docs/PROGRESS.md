@@ -18,7 +18,7 @@
 - [x] P1.1 config, logger, money, random с тестами
 - [x] P1.2 persistence: подключение `node:sqlite`, миграции, транзакции, все таблицы и индексы из SPEC 8
 - [x] P1.3 catalog и inventory: товары, остатки, цены, средняя себестоимость
-- [ ] P1.4 ledger: проводка всех типов операций, totals и daily_totals за O(1), запрет минуса по деньгам и остатку
+- [x] P1.4 ledger: проводка всех типов операций, totals и daily_totals за O(1), запрет минуса по деньгам и остатку
 - [ ] P1.5 нехватка денег по SPEC 4.4, флаг `partialWhenShort`
 - [ ] P1.6 reports: результат за период по формуле SPEC 4.6 через накопленные суммы
 - [ ] P1.7 reconciliation: полная сверка, отчёт расхождений
@@ -71,9 +71,10 @@
 
 ## Журнал
 
-| Время            | Пункт     | Доказательство                                                                                                                         | Коммит                              |
-| ---------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 2026-12-07 17:40 | P0.1-P0.7 | `npm run check` - exit 0: prettier, eslint 0 warnings, tsc, vitest 10/10 coverage 100%, next build, playwright 2/2                     | chore: scaffold                     |
-| 2026-12-07 17:42 | P1.1      | `npx vitest run --coverage` - 19/19, 100% строк, веток, функций; tsc и eslint чистые                                                   | feat: config, logger, money, random |
-| 2026-12-07 17:45 | P1.2      | `npm run check` - exit 0, vitest 26/26, покрытие 100%: миграции с нуля, WAL, foreign_keys, CHECK на остаток и деньги, откат транзакции | feat: sqlite persistence            |
-| 2026-12-07 17:51 | P1.3      | `npm run check` - exit 0, vitest 42/42, покрытие 100%: средняя себестоимость, запрет минуса, вместимость, цены, keyset-поиск           | feat: catalog and inventory         |
+| Время            | Пункт     | Доказательство                                                                                                                                          | Коммит                              |
+| ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 2026-12-07 17:40 | P0.1-P0.7 | `npm run check` - exit 0: prettier, eslint 0 warnings, tsc, vitest 10/10 coverage 100%, next build, playwright 2/2                                      | chore: scaffold                     |
+| 2026-12-07 17:42 | P1.1      | `npx vitest run --coverage` - 19/19, 100% строк, веток, функций; tsc и eslint чистые                                                                    | feat: config, logger, money, random |
+| 2026-12-07 17:45 | P1.2      | `npm run check` - exit 0, vitest 26/26, покрытие 100%: миграции с нуля, WAL, foreign_keys, CHECK на остаток и деньги, откат транзакции                  | feat: sqlite persistence            |
+| 2026-12-07 17:51 | P1.3      | `npm run check` - exit 0, vitest 42/42, покрытие 100%: средняя себестоимость, запрет минуса, вместимость, цены, keyset-поиск                            | feat: catalog and inventory         |
+| 2026-12-07 17:55 | P1.4      | `npm run check` - exit 0, vitest 52/52, покрытие 100%: все 6 типов операций, totals и daily_totals обновляются в той же транзакции, отказ без изменений | feat: ledger                        |
