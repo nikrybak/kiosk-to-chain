@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+data
+_private
+_output
+AI_HISTORY
+docs/screenshots
+package-lock.json
+next-env.d.ts
+AGENTS.md

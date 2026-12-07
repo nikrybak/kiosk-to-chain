@@ -5,13 +5,13 @@
 
 ## Этап 0. Каркас
 
-- [ ] P0.1 `npx create-next-app` без примеров, TypeScript strict, App Router, `src/`, алиас `~/*` на `src/*`
-- [ ] P0.2 `package.json`: private, license, engines node 22, скрипты `dev`, `build`, `start`, `format`, `format:check`, `lint`, `typecheck`, `test`, `test:coverage`, `e2e`, `screenshots`, `check`
-- [ ] P0.3 Prettier + плагин сортировки импортов (группы: пакеты, `node:`, `~/`, `.`), `.editorconfig`
-- [ ] P0.4 ESLint flat config: strictTypeChecked, stylisticTypeChecked, next, prettier, запрет комментариев своим правилом прямо в `eslint.config.mjs` (локальный плагин, без новой зависимости), запрет `console`, запрет импортов во внутренние файлы чужих модулей (`no-restricted-imports` по шаблону)
-- [ ] P0.5 Vitest + coverage v8 с порогом 100% для `src/modules/**`, Playwright с двумя проектами размеров
-- [ ] P0.6 `LICENSE` уже есть, README-заготовка с уведомлением о правах, `.gitignore` для `data/`, `_private/`, `_output/`, отчётов
-- [ ] P0.7 `npm run check` зелёный на пустом каркасе
+- [x] P0.1 `npx create-next-app` без примеров, TypeScript strict, App Router, `src/`, алиас `~/*` на `src/*`
+- [x] P0.2 `package.json`: private, license, engines node 22, скрипты `dev`, `build`, `start`, `format`, `format:check`, `lint`, `typecheck`, `test`, `test:coverage`, `e2e`, `screenshots`, `check`
+- [x] P0.3 Prettier + плагин сортировки импортов (группы: пакеты, `node:`, `~/`, `.`), `.editorconfig`
+- [x] P0.4 ESLint flat config: strictTypeChecked, stylisticTypeChecked, next, prettier, запрет комментариев своим правилом прямо в `eslint.config.mjs` (локальный плагин, без новой зависимости), запрет `console`, запрет импортов во внутренние файлы чужих модулей (`no-restricted-imports` по шаблону)
+- [x] P0.5 Vitest + coverage v8 с порогом 100% для `src/modules/**`, Playwright с двумя проектами размеров
+- [x] P0.6 `LICENSE` уже есть, README-заготовка с уведомлением о правах, `.gitignore` для `data/`, `_private/`, `_output/`, отчётов
+- [x] P0.7 `npm run check` зелёный на пустом каркасе
 
 ## Этап 1. Учёт
 
@@ -71,5 +71,6 @@
 
 ## Журнал
 
-| Время | Пункт | Доказательство | Коммит |
-|---|---|---|---|
+| Время            | Пункт     | Доказательство                                                                                                     | Коммит          |
+| ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------ | --------------- |
+| 2026-12-07 17:40 | P0.1-P0.7 | `npm run check` - exit 0: prettier, eslint 0 warnings, tsc, vitest 10/10 coverage 100%, next build, playwright 2/2 | chore: scaffold |
