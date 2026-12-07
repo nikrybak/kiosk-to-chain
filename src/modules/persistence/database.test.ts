@@ -99,7 +99,9 @@ describe("Database", () => {
     logger.setSink(() => undefined);
     const database = Database.open(memoryPath);
     database.run("INSERT INTO shops (id, name, opened_day) VALUES (1, 'Ларёк', 1)");
-    database.run("INSERT INTO products VALUES ('water', 'Вода', 'шт', 2500, 4500, 14, 'kiosk', 1)");
+    database.run(
+      "INSERT INTO products VALUES ('water', 'Вода', 'вода', 'шт', 2500, 4500, 14, 'kiosk', 1)",
+    );
     expect(() =>
       database.run(
         "INSERT INTO shop_products (shop_id, product_id, price, qty, avg_cost) VALUES (1, 'water', 4500, -1, 0)",

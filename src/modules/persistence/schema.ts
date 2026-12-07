@@ -19,6 +19,7 @@ export const migrations: readonly string[] = [
   CREATE TABLE products (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
+    search_key TEXT NOT NULL,
     unit TEXT NOT NULL,
     supplier_price INTEGER NOT NULL CHECK (supplier_price > 0),
     base_price INTEGER NOT NULL CHECK (base_price > 0),
@@ -26,6 +27,8 @@ export const migrations: readonly string[] = [
     stage TEXT NOT NULL,
     sort_order INTEGER NOT NULL
   );
+
+  CREATE INDEX products_search ON products (search_key);
 
   CREATE TABLE shop_products (
     shop_id INTEGER NOT NULL REFERENCES shops (id),

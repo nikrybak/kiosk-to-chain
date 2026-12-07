@@ -21,7 +21,32 @@ const noCommentsRule = {
   },
 };
 
-const localPlugin = { rules: { "no-comments": noCommentsRule } };
+const contractInterfaceRule = {
+  meta: {
+    type: "suggestion",
+    schema: [],
+    messages: {
+      dataInterface:
+        "interface только для контрактов с методами, которые реализуют классы; данные описывайте через type",
+    },
+  },
+  create(context) {
+    return {
+      TSInterfaceDeclaration(node) {
+        const onlyMethods =
+          node.body.body.length > 0 &&
+          node.body.body.every((member) => member.type === "TSMethodSignature");
+        if (!onlyMethods) {
+          context.report({ node: node.id, messageId: "dataInterface" });
+        }
+      },
+    };
+  },
+};
+
+const localPlugin = {
+  rules: { "no-comments": noCommentsRule, "contract-interfaces": contractInterfaceRule },
+};
 
 export default defineConfig([
   globalIgnores([
@@ -52,7 +77,8 @@ export default defineConfig([
     rules: {
       "local/no-comments": "error",
       "no-console": "error",
-      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+      "local/contract-interfaces": "error",
+      "@typescript-eslint/consistent-type-definitions": "off",
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
       "no-restricted-imports": [
         "error",

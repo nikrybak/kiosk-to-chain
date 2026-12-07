@@ -1,1 +1,3 @@
 export { Database, memoryPath, type Row } from "./database";
+export { SqliteCatalogRepository } from "./sqliteCatalogRepository";
+export { SqliteInventoryRepository } from "./sqliteInventoryRepository";
