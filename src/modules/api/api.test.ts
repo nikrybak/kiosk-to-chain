@@ -12,11 +12,13 @@ import { rubles } from "~/modules/money";
 
 import {
   adaptationRoute,
+  dailyReportsRoute,
   eventsRoute,
   expansionRoute,
   gameRoute,
   generateRoute,
   httpStatus,
+  loadGame,
   nextDayRoute,
   operationRoute,
   operationsRoute,
@@ -111,6 +113,7 @@ describe("api", () => {
 
   it("returns the game state and starts a new game", async () => {
     const state = await read<GameDto>(gameRoute.GET());
+    expect(loadGame()).toEqual(state);
     expect(state).toMatchObject({ day: 1, startingCash: gameConfig.startingCash });
     expect(state.stage.id).toBe("kiosk");
     expect(state.shops[0]?.stock[0]).toMatchObject({ productId: "water", unitCost: rubles(25) });
@@ -257,6 +260,19 @@ describe("api", () => {
     const shopReport = await read<ReportDto>(reportsRoute.GET(get("/reports?scope=1&from=2&to=3")));
     expect(shopReport).toMatchObject({ scope: 1, from: 2, to: 3 });
     await fails(reportsRoute.GET(get("/reports?from=5&to=2")), 400, "invalid_period");
+    const daily = await read<ReportDto[]>(dailyReportsRoute.GET(get("/reports/daily")));
+    expect(daily.map((item) => item.from)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(daily.reduce((sum, item) => sum + item.result, 0)).toBe(report.result);
+    const window = await read<ReportDto[]>(
+      dailyReportsRoute.GET(get("/reports/daily?scope=1&from=3&to=4")),
+    );
+    expect(window.map((item) => item.from)).toEqual([3, 4]);
+    const clamped = await read<ReportDto[]>(
+      dailyReportsRoute.GET(get("/reports/daily?from=1&to=70")),
+    );
+    expect(clamped).toHaveLength(60);
+    expect(clamped[0]?.from).toBe(11);
+    await fails(dailyReportsRoute.GET(get("/reports/daily?from=5&to=2")), 400, "invalid_input");
     const reconciliation = await read<ReconciliationDto>(reconciliationRoute.POST());
     expect(reconciliation.ok).toBe(true);
     expect(reconciliation.mismatches).toEqual([]);

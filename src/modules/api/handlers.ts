@@ -8,6 +8,7 @@ import { networkScope, operationSources, operationTypes } from "~/modules/ledger
 import { kopecks } from "~/modules/money";
 import type { PageRequest } from "~/modules/paging";
 
+import type { GameDto } from "./dto";
 import { choice, flag, integer, list, optional, Query, readFields, type Fields } from "./input";
 import {
   stageTerms,
@@ -97,6 +98,10 @@ function rulePatch(fields: Fields): Partial<Omit<RuleInput, "shopId">> {
     enabled: optional(fields.enabled, (value) => flag(value, labels.enabled)),
   };
   return Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
+}
+
+export function loadGame(): GameDto {
+  return toGameDto(game().view());
 }
 
 export const gameRoute = {
@@ -256,6 +261,24 @@ export const reportsRoute = {
           query.integer("to", labels.dayTo, gameConfig.firstDay, anyId, day),
         ),
       );
+    }),
+};
+
+export const dailyReportsRoute = {
+  GET: (request: Request) =>
+    respond(() => {
+      const query = new Query(request);
+      const day = game().view().state.day;
+      const to = query.integer("to", labels.dayTo, gameConfig.firstDay, anyId, day);
+      const earliest = Math.max(gameConfig.firstDay, to - gameConfig.maxChartDays + 1);
+      const from = query.integer("from", labels.dayFrom, gameConfig.firstDay, to, earliest);
+      return game()
+        .dailyReports(
+          query.integer("scope", labels.scope, networkScope, anyId, networkScope),
+          Math.max(earliest, from),
+          to,
+        )
+        .map(toReportDto);
     }),
 };
 

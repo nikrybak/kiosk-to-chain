@@ -8,6 +8,7 @@ export const gameConfig = {
   headShopId: 1,
   daysPerWeek: 7,
   maxGenerateDays: 90,
+  maxChartDays: 60,
   databasePath: "data/game.sqlite",
   databasePathVariable: "GAME_DB_PATH",
 } as const;

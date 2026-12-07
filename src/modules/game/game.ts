@@ -181,6 +181,10 @@ export class Game {
     return this.services.reports.period(scope, from, to);
   }
 
+  dailyReports(scope: Scope, from: number, to: number): readonly PeriodReport[] {
+    return this.services.reports.daily(scope, from, to);
+  }
+
   reconcile(): ReconciliationReport {
     return this.services.reconciliation.run(this.services.progression.state().startingCash);
   }

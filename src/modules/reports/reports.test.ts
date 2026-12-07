@@ -89,6 +89,17 @@ describe("ReportService", () => {
     expect(reports.period(1, 3, 9).operationsCount).toBe(0);
   });
 
+  it("splits a period into daily reports that add up to the period", () => {
+    const days = reports.daily(networkScope, 1, 3);
+    expect(days.map((day) => day.from)).toEqual([1, 2, 3]);
+    expect(days.map((day) => day.result)).toEqual([rubles(-220), rubles(-150), 0]);
+    expect(days[1].cashStart).toBe(days[0].cashEnd);
+    expect(days.reduce((sum, day) => sum + day.result, 0)).toBe(
+      reports.period(networkScope, 1, 3).result,
+    );
+    expect(() => reports.daily(networkScope, 2, 1)).toThrow(InvalidPeriodError);
+  });
+
   it("refuses broken periods", () => {
     expect(() => reports.period(networkScope, 0, 1)).toThrow(InvalidPeriodError);
     expect(() => reports.period(networkScope, 3, 2)).toThrow("первый день не может быть позже");
