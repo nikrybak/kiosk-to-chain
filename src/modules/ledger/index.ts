@@ -22,9 +22,11 @@ export {
   networkScope,
   operationSources,
   operationTypes,
+  type CountTotalField,
   type GoodsDraft,
   type LineDraft,
   type MoneyDraft,
+  type MoneyTotalField,
   type NewOperation,
   type Operation,
   type OperationDraft,
@@ -38,6 +40,7 @@ export {
 } from "./types";
 export {
   PurchaseService,
+  supplierUnitCost,
   type PurchaseAttempt,
   type PurchaseDone,
   type PurchaseItem,

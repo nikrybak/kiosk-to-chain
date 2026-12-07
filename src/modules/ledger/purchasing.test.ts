@@ -20,6 +20,7 @@ import {
   networkScope,
   NotEnoughCashError,
   PurchaseService,
+  supplierUnitCost,
   type PurchaseRequest,
 } from ".";
 
@@ -53,7 +54,7 @@ describe("PurchaseService", () => {
 
   it("buys at the supplier price with the stage discount", () => {
     const service = new PurchaseService(ledger, inventory, events);
-    expect(service.unitCost("water", { capacity: 40, discountPercent: 8 })).toBe(2_300);
+    expect(supplierUnitCost("water", { capacity: 40, discountPercent: 8 })).toBe(2_300);
     const outcome = service.purchase(request([{ productId: "water", qty: 10 }]), terms);
     expect(outcome).toMatchObject({ status: "done", partial: false });
     expect(ledger.cash()).toBe(rubles(750));

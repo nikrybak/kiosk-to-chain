@@ -7,6 +7,7 @@ import type { ShopId, StockItem, StockQuery } from "~/modules/inventory";
 import {
   networkScope,
   NotEnoughCashError,
+  supplierUnitCost,
   type Operation,
   type OperationQuery,
   type PurchaseDone,
@@ -85,7 +86,7 @@ export class Game {
   }
 
   suggestPurchase(shopId: ShopId): readonly PurchaseItem[] {
-    const { adaptation, inventory, ledger, progression, purchases } = this.services;
+    const { adaptation, inventory, ledger, progression } = this.services;
     const terms = progression.terms();
     const wanted = inventory
       .list(progression.shop(shopId).id)
@@ -101,7 +102,7 @@ export class Game {
       .sort((left, right) => right.demand - left.demand);
     let budget: number = ledger.cash();
     return wanted.flatMap((line) => {
-      const unitCost = purchases.unitCost(line.productId, terms);
+      const unitCost = supplierUnitCost(line.productId, terms);
       const qty = Math.min(line.qty, Math.floor(budget / unitCost));
       budget -= qty * unitCost;
       return qty > 0 ? [{ productId: line.productId, qty }] : [];

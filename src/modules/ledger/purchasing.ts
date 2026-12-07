@@ -59,6 +59,10 @@ export type PurchasingOptions = {
   readonly partialWhenShort: boolean;
 };
 
+export function supplierUnitCost(productId: ProductId, terms: PurchaseTerms): Kopecks {
+  return applyPercentDiscount(getProduct(productId).supplierPrice, terms.discountPercent);
+}
+
 export class PurchaseService {
   constructor(
     private readonly ledger: LedgerService,
@@ -68,10 +72,6 @@ export class PurchaseService {
       partialWhenShort: accountingConfig.partialWhenShort,
     },
   ) {}
-
-  unitCost(productId: ProductId, terms: PurchaseTerms): Kopecks {
-    return applyPercentDiscount(getProduct(productId).supplierPrice, terms.discountPercent);
-  }
 
   quote(request: PurchaseRequest, terms: PurchaseTerms): readonly LineDraft[] {
     if (request.items.length === 0) {
@@ -87,7 +87,7 @@ export class PurchaseService {
       return {
         productId: item.productId,
         qty: item.qty,
-        unitPrice: this.unitCost(item.productId, terms),
+        unitPrice: supplierUnitCost(item.productId, terms),
       };
     });
   }
