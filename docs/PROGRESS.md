@@ -20,7 +20,7 @@
 - [x] P1.3 catalog и inventory: товары, остатки, цены, средняя себестоимость
 - [x] P1.4 ledger: проводка всех типов операций, totals и daily_totals за O(1), запрет минуса по деньгам и остатку
 - [x] P1.5 нехватка денег по SPEC 4.4, флаг `partialWhenShort`
-- [ ] P1.6 reports: результат за период по формуле SPEC 4.6 через накопленные суммы
+- [x] P1.6 reports: результат за период по формуле SPEC 4.6 через накопленные суммы
 - [ ] P1.7 reconciliation: полная сверка, отчёт расхождений
 - [ ] P1.8 тест инвариантов: 200 seed-сценариев, сверка зелёная после каждого
 
@@ -71,11 +71,12 @@
 
 ## Журнал
 
-| Время            | Пункт     | Доказательство                                                                                                                                          | Коммит                              |
-| ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 2026-12-07 17:40 | P0.1-P0.7 | `npm run check` - exit 0: prettier, eslint 0 warnings, tsc, vitest 10/10 coverage 100%, next build, playwright 2/2                                      | chore: scaffold                     |
-| 2026-12-07 17:42 | P1.1      | `npx vitest run --coverage` - 19/19, 100% строк, веток, функций; tsc и eslint чистые                                                                    | feat: config, logger, money, random |
-| 2026-12-07 17:45 | P1.2      | `npm run check` - exit 0, vitest 26/26, покрытие 100%: миграции с нуля, WAL, foreign_keys, CHECK на остаток и деньги, откат транзакции                  | feat: sqlite persistence            |
-| 2026-12-07 17:51 | P1.3      | `npm run check` - exit 0, vitest 42/42, покрытие 100%: средняя себестоимость, запрет минуса, вместимость, цены, keyset-поиск                            | feat: catalog and inventory         |
-| 2026-12-07 17:55 | P1.4      | `npm run check` - exit 0, vitest 52/52, покрытие 100%: все 6 типов операций, totals и daily_totals обновляются в той же транзакции, отказ без изменений | feat: ledger                        |
-| 2026-12-07 17:58 | P1.5      | `npm run check` - exit 0, vitest 58/58, покрытие 100%: отказ целиком с `purchase_rejected`, флаг `partialWhenShort`, решение в DECISIONS.md             | feat: cash shortage                 |
+| Время            | Пункт     | Доказательство                                                                                                                                                | Коммит                              |
+| ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 2026-12-07 17:40 | P0.1-P0.7 | `npm run check` - exit 0: prettier, eslint 0 warnings, tsc, vitest 10/10 coverage 100%, next build, playwright 2/2                                            | chore: scaffold                     |
+| 2026-12-07 17:42 | P1.1      | `npx vitest run --coverage` - 19/19, 100% строк, веток, функций; tsc и eslint чистые                                                                          | feat: config, logger, money, random |
+| 2026-12-07 17:45 | P1.2      | `npm run check` - exit 0, vitest 26/26, покрытие 100%: миграции с нуля, WAL, foreign_keys, CHECK на остаток и деньги, откат транзакции                        | feat: sqlite persistence            |
+| 2026-12-07 17:51 | P1.3      | `npm run check` - exit 0, vitest 42/42, покрытие 100%: средняя себестоимость, запрет минуса, вместимость, цены, keyset-поиск                                  | feat: catalog and inventory         |
+| 2026-12-07 17:55 | P1.4      | `npm run check` - exit 0, vitest 52/52, покрытие 100%: все 6 типов операций, totals и daily_totals обновляются в той же транзакции, отказ без изменений       | feat: ledger                        |
+| 2026-12-07 17:58 | P1.5      | `npm run check` - exit 0, vitest 58/58, покрытие 100%: отказ целиком с `purchase_rejected`, флаг `partialWhenShort`, решение в DECISIONS.md                   | feat: cash shortage                 |
+| 2026-12-07 18:01 | P1.6      | `npm run check` - exit 0, vitest 62/62, покрытие 100%: результат = валовая прибыль - аренда - зарплата, движение денег = разность касс, отчёт из двух снимков | feat: period reports                |
