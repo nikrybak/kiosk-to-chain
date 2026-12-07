@@ -1,6 +1,5 @@
 import {
   totalFields,
-  totalsFromValues,
   type LedgerRepository,
   type NewOperation,
   type Operation,
@@ -16,18 +15,10 @@ import { decodeCursor, searchPattern, toPage, type Page } from "~/modules/paging
 
 import type { Database, Row } from "./database";
 import { int, optionalInt, text } from "./rows";
+import { toColumn, totalColumns, toTotals } from "./totalsColumns";
 
-function toColumn(field: string): string {
-  return field.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
-}
-
-const totalColumns = totalFields.map(toColumn).join(", ");
 const totalPlaceholders = totalFields.map(() => "?").join(", ");
 const totalUpdates = totalFields.map((field) => `${toColumn(field)} = excluded.${toColumn(field)}`);
-
-function toTotals(row: Row): Totals {
-  return totalsFromValues((field) => int(row, toColumn(field)));
-}
 
 function toLine(row: Row): OperationLine {
   return {

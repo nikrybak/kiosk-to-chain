@@ -28,7 +28,10 @@ export function startingTotals(cash: Totals["cash"]): Totals {
   return { ...emptyTotals, cash };
 }
 
-export function applyOperation(totals: Totals, operation: NewOperation): Totals {
+export function applyOperation(
+  totals: Totals,
+  operation: Pick<NewOperation, "type" | "amount" | "cost" | "units">,
+): Totals {
   const outflow = negate(operation.amount);
   const common = {
     ...totals,
