@@ -64,6 +64,7 @@ describe("AutomationService", () => {
     const bad = (input: Partial<RuleInput>) => () =>
       automation.create({ ...waterRule, ...input }, 1, limits);
     expect(bad({ threshold: -1 })).toThrow(InvalidRuleError);
+    expect(bad({ threshold: 0 })).toThrow("остаток ниже порога");
     expect(bad({ threshold: 1.5 })).toThrow("Порог");
     expect(bad({ target: 5 })).toThrow("больше порога");
     expect(bad({ target: 2.5 })).toThrow("больше порога");
@@ -97,6 +98,32 @@ describe("AutomationService", () => {
     expect(stock("water")).toBe(20);
     expect(automation.check(1, "water", 1, terms)).toEqual([]);
     expect(events.page({ types: ["rule_fired"], cursor: null, limit: 5 }).items).toHaveLength(1);
+  });
+
+  it("logs the bought quantity when cash covers only part of the order", () => {
+    const partial = createServices(Database.open(memoryPath), {
+      purchasing: { partialWhenShort: true },
+    });
+    startGame(partial, 11, rubles(15_000));
+    partial.automation.create({ ...waterRule, productId: "chips", target: 40 }, 1, limits);
+    partial.ledger.post({
+      type: "withdrawal",
+      day: 1,
+      shopId: 1,
+      source: "player",
+      ruleId: null,
+      amount: rubles(14_000),
+    });
+    const [check] = partial.automation.check(1, "chips", 1, terms);
+    const bought = partial.inventory.require(1, "chips").qty;
+    expect(bought).toBeGreaterThan(0);
+    expect(bought).toBeLessThan(40);
+    expect(check.event?.payload).toMatchObject({
+      qty: bought,
+      planned: 40,
+      stockBefore: 0,
+      stockAfter: bought,
+    });
   });
 
   it("skips without cash, retries later and logs a skip once per day and reason", () => {

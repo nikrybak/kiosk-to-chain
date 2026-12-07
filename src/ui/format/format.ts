@@ -1,5 +1,7 @@
 import type { OperationDto } from "~/modules/api";
-import { formatDecimal, formatMoney, formatSignedMoney, kopecks } from "~/modules/money";
+import { formatDecimal, formatMoney, formatSignedMoney, kopecks, toRubles } from "~/modules/money";
+
+export const kopeckStep = toRubles(kopecks(1));
 
 export function money(value: number): string {
   return formatMoney(kopecks(value));

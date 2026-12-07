@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 
 import type { ReconciliationDto, ReportDto } from "~/modules/api";
+import { gameConfig } from "~/modules/config";
+import { networkScope } from "~/modules/ledger";
 import { api, queryString } from "~/ui/api";
 import { DailyChart } from "~/ui/chart";
 import { money, signedMoney, signTone } from "~/ui/format";
@@ -107,7 +109,7 @@ function Reconciliation() {
                         className={row.ok ? undefined : panel.loss}
                       >
                         <td>{row.metric}</td>
-                        <td>{row.scope === 0 ? "Сеть" : String(row.scope)}</td>
+                        <td>{row.scope === networkScope ? "Сеть" : String(row.scope)}</td>
                         <td>{show(row.byTotals)}</td>
                         <td>{show(row.byRecords)}</td>
                         <td>{show(row.difference)}</td>
@@ -126,8 +128,8 @@ function Reconciliation() {
 
 export function ReportTab() {
   const { game, revision } = useGame();
-  const [scope, setScope] = useState("0");
-  const [from, setFrom] = useState("1");
+  const [scope, setScope] = useState(String(networkScope));
+  const [from, setFrom] = useState(String(gameConfig.firstDay));
   const [to, setTo] = useState(String(game.day));
   const [report, setReport] = useState<ReportDto | null>(null);
   const [days, setDays] = useState<readonly ReportDto[]>([]);
@@ -170,7 +172,7 @@ export function ReportTab() {
         <Chips
           label="Чей отчёт"
           options={[
-            { value: "0", label: "Вся сеть" },
+            { value: String(networkScope), label: "Вся сеть" },
             ...(game.shops.length > 1
               ? game.shops.map((shop) => ({ value: String(shop.id), label: shop.name }))
               : []),
@@ -181,7 +183,8 @@ export function ReportTab() {
         <Field
           label="С дня"
           type="number"
-          min={1}
+          min={gameConfig.firstDay}
+          step={1}
           value={from}
           onChange={(event) => {
             setFrom(event.target.value);
@@ -190,7 +193,8 @@ export function ReportTab() {
         <Field
           label="По день"
           type="number"
-          min={1}
+          min={gameConfig.firstDay}
+          step={1}
           value={to}
           onChange={(event) => {
             setTo(event.target.value);
@@ -199,7 +203,7 @@ export function ReportTab() {
         <Button
           variant="quiet"
           onClick={() => {
-            setFrom("1");
+            setFrom(String(gameConfig.firstDay));
             setTo(String(game.day));
           }}
         >
@@ -252,14 +256,24 @@ export function ReportTab() {
               </div>
             </dl>
             <h3 className={styles.title}>Движение денег магазина</h3>
-            <p className={panel.muted}>
-              Деньги на начало {money(report.cashStart)}, на конец {money(report.cashEnd)}. Разница{" "}
-              {signedMoney(report.cashFlow)} = выручка - закупки - аренда - зарплата - расширение -
-              забрано себе
-            </p>
+            {report.scope === networkScope ? (
+              <p className={panel.muted}>
+                Деньги на начало {money(report.cashStart)}, на конец {money(report.cashEnd)}.
+                Разница {signedMoney(report.cashFlow)} = выручка - закупки - аренда - зарплата -
+                расширение - забрано себе
+              </p>
+            ) : (
+              <p className={panel.muted}>
+                Касса общая на всю сеть, поэтому у точки нет своего остатка. Денежный поток точки{" "}
+                {signedMoney(report.cashFlow)} = выручка - закупки - аренда - зарплата - расширение
+                - забрано себе
+              </p>
+            )}
             <p className={report.cashFlowMatches ? panel.verdictOk : panel.verdictBad}>
               {report.cashFlowMatches
-                ? "Движение денег сходится с остатком кассы"
+                ? report.scope === networkScope
+                  ? "Движение денег сходится с остатком кассы"
+                  : "Денежный поток точки сходится с её операциями"
                 : "Движение денег не сходится"}
             </p>
           </section>

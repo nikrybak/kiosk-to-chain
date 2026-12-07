@@ -76,6 +76,7 @@ export function PurchaseDialog({ open, onClose }: PurchaseDialogProps) {
               className={[kit.input, styles.qty].join(" ")}
               type="number"
               min={0}
+              step={1}
               inputMode="numeric"
               aria-label={`Заказать: ${item.name}`}
               value={quantities[item.productId] ?? ""}

@@ -84,7 +84,12 @@ function rulePatch(fields: Fields): Partial<Omit<RuleInput, "shopId">> {
   const patch = {
     productId: optional(fields.productId, productId),
     threshold: optional(fields.threshold, (value) =>
-      integer(value, labels.threshold, 0, accountingConfig.maxUnitsPerLine),
+      integer(
+        value,
+        labels.threshold,
+        automationConfig.minThreshold,
+        accountingConfig.maxUnitsPerLine,
+      ),
     ),
     targetMode: optional(fields.targetMode, (value) =>
       choice(value, labels.targetMode, targetModes),

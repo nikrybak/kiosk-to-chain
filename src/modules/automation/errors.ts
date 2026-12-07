@@ -24,7 +24,7 @@ export class InvalidRuleError extends DomainError {
 }
 
 export const ruleProblems = {
-  threshold: "Порог должен быть целым числом от 0",
+  threshold: `Порог должен быть целым числом от ${String(automationConfig.minThreshold)}: правило срабатывает, когда остаток ниже порога`,
   target: '"Заказать до" должно быть больше порога',
   capacity: (capacity: number) => `"Заказать до" не может быть больше склада: ${capacity} шт`,
   coverDays: `Запас по прогнозу - от 1 до ${automationConfig.maxCoverDays} дней`,

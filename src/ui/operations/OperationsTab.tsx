@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 
 import type { OperationDto, PageDto } from "~/modules/api";
+import { gameConfig, uiConfig } from "~/modules/config";
 import {
   operationSourceLabels,
   operationSources,
@@ -121,6 +122,7 @@ export function OperationsTab() {
           <Field
             label="Поиск по товару"
             type="search"
+            maxLength={uiConfig.maxSearchLength}
             value={search}
             placeholder="например, хлеб"
             onChange={(event) => {
@@ -131,7 +133,8 @@ export function OperationsTab() {
         <Field
           label="С дня"
           type="number"
-          min={0}
+          min={gameConfig.firstDay}
+          step={1}
           inputMode="numeric"
           value={dayFrom}
           onChange={(event) => {
@@ -141,7 +144,8 @@ export function OperationsTab() {
         <Field
           label="По день"
           type="number"
-          min={0}
+          min={gameConfig.firstDay}
+          step={1}
           inputMode="numeric"
           value={dayTo}
           onChange={(event) => {

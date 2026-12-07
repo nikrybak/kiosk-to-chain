@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { uiConfig } from "~/modules/config";
-import { rubles } from "~/modules/money";
-import { money, units } from "~/ui/format";
+import { gameConfig, uiConfig } from "~/modules/config";
+import { parseRubles } from "~/modules/money";
+import { kopeckStep, money, units } from "~/ui/format";
 import { useGame } from "~/ui/game";
 import { Button, Dialog, Field, kit } from "~/ui/kit";
 
@@ -25,6 +25,7 @@ export function ActionPanel({ onExpand }: Readonly<{ onExpand: () => void }>) {
   const [open, setOpen] = useState<Open>(null);
   const [days, setDays] = useState(String(uiConfig.defaultGenerateDays));
   const [amount, setAmount] = useState("");
+  const withdrawal = parseRubles(amount);
   const [sellProduct, setSellProduct] = useState(shop.stock[0]?.productId ?? "");
   const [sellQty, setSellQty] = useState("1");
   const close = () => {
@@ -162,7 +163,8 @@ export function ActionPanel({ onExpand }: Readonly<{ onExpand: () => void }>) {
           label="Сколько дней сыграть"
           type="number"
           min={1}
-          max={90}
+          max={gameConfig.maxGenerateDays}
+          step={1}
           inputMode="numeric"
           value={days}
           onChange={(event) => {
@@ -182,11 +184,13 @@ export function ActionPanel({ onExpand }: Readonly<{ onExpand: () => void }>) {
             <Button
               variant="primary"
               type="submit"
-              disabled={busy || readInteger(amount) < 1}
+              disabled={busy || withdrawal === null || withdrawal < 1}
               onClick={() => {
                 close();
                 setAmount("");
-                void actions.withdraw(rubles(readInteger(amount)));
+                if (withdrawal !== null) {
+                  void actions.withdraw(withdrawal);
+                }
               }}
             >
               Забрать
@@ -197,8 +201,9 @@ export function ActionPanel({ onExpand }: Readonly<{ onExpand: () => void }>) {
         <Field
           label="Сумма, ₽"
           type="number"
-          min={1}
-          inputMode="numeric"
+          min={kopeckStep}
+          step={kopeckStep}
+          inputMode="decimal"
           value={amount}
           onChange={(event) => {
             setAmount(event.target.value);

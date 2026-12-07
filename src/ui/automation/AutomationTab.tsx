@@ -95,7 +95,8 @@ export function AutomationTab() {
           <Field
             label="Если остаток меньше, шт"
             type="number"
-            min={0}
+            min={automationConfig.minThreshold}
+            step={1}
             value={threshold}
             onChange={(event) => {
               setThreshold(event.target.value);
@@ -115,6 +116,7 @@ export function AutomationTab() {
               label="Заказать до, шт"
               type="number"
               min={1}
+              step={1}
               value={target}
               onChange={(event) => {
                 setTarget(event.target.value);
@@ -126,6 +128,7 @@ export function AutomationTab() {
               label="Запас на сколько дней"
               type="number"
               min={1}
+              step={1}
               max={automationConfig.maxCoverDays}
               value={coverDays}
               onChange={(event) => {

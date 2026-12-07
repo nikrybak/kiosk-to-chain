@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import type { GameDto, ShopDto } from "~/modules/api";
-import { uiConfig } from "~/modules/config";
+import { gameConfig, uiConfig } from "~/modules/config";
 import { api, ApiError } from "~/ui/api";
 
 import type { ActionReport, NewSceneEvent, NewToast, SceneEvent, Toast } from "./types";
@@ -48,7 +48,7 @@ export function GameProvider({
   children,
 }: Readonly<{ initial: GameDto; children: ReactNode }>) {
   const [game, setGame] = useState(initial);
-  const [shopId, setShopId] = useState(initial.shops[0]?.id ?? 1);
+  const [shopId, setShopId] = useState(initial.shops[0]?.id ?? gameConfig.headShopId);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
@@ -90,7 +90,9 @@ export function GameProvider({
   const refresh = useCallback(async () => {
     const next = await api.get<GameDto>("/game");
     setGame(next);
-    setShopId((current) => (next.shops.some((shop) => shop.id === current) ? current : 1));
+    setShopId((current) =>
+      next.shops.some((shop) => shop.id === current) ? current : gameConfig.headShopId,
+    );
     setRevision((current) => current + 1);
   }, []);
 

@@ -165,6 +165,21 @@ describe("SimulationService", () => {
     expect(summary.result).toBe(services.reports.period(networkScope, 1, 1).result);
   });
 
+  it("counts the hand-served part of the day in the day summary", () => {
+    buy(services, "water", 30);
+    services.simulation.sell(1, "water", 3);
+    const served = services.simulation.serveCustomer(1);
+    const planned = services.progression.shop(1).customersPlanned;
+    const summary = services.simulation.closeDay();
+    const report = services.reports.period(networkScope, 1, 1);
+    expect(summary.customers).toBe(planned);
+    expect(summary.unitsSold).toBe(report.unitsSold);
+    expect(summary.unitsSold).toBeGreaterThanOrEqual(3 + served.sold);
+    expect(summary.sales).toBe(report.salesCount);
+    expect(summary.revenue).toBe(report.revenue);
+    expect(summary.operations).toBe(report.operationsCount);
+  });
+
   it("keeps unpaid rent as debt instead of going below zero and pays it later", () => {
     const { ledger, simulation, progression } = services;
     ledger.post({

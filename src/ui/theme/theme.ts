@@ -13,6 +13,5 @@ export function themeStyle(): CSSProperties {
     ["--floater-ms", `${String(uiConfig.floaterMs)}ms`],
     ["--night-ms", `${String(uiConfig.nightMs)}ms`],
     ["--row-height", `${String(uiConfig.rowHeight)}px`],
-    ["--narrow-row-height", `${String(uiConfig.narrowRowHeight)}px`],
   ]) as CSSProperties;
 }

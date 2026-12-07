@@ -115,6 +115,7 @@ export class AutomationService {
     if (attempt.status === "rejected") {
       return this.skip(rule, day, "no_cash", item, { need: attempt.need, have: attempt.have, qty });
     }
+    const bought = attempt.operation.lines.reduce((acc, line) => acc + line.qty, 0);
     const fired = { ...rule, firedCount: rule.firedCount + 1 };
     this.repository.save(fired);
     const event = this.events.record({
@@ -128,9 +129,10 @@ export class AutomationService {
         threshold: rule.threshold,
         target: wanted,
         mode: rule.targetMode,
-        qty,
+        qty: bought,
+        planned: qty,
         stockBefore: item.qty,
-        stockAfter: item.qty + qty,
+        stockAfter: item.qty + bought,
         amount: negate(attempt.operation.amount),
         demand: this.adaptation.demand(rule.shopId, rule.productId),
       },
@@ -168,7 +170,7 @@ export class AutomationService {
 
   private validate(input: RuleInput, limits: RuleLimits): void {
     this.inventory.require(input.shopId, input.productId);
-    if (!Number.isSafeInteger(input.threshold) || input.threshold < 0) {
+    if (!Number.isSafeInteger(input.threshold) || input.threshold < automationConfig.minThreshold) {
       throw new InvalidRuleError(ruleProblems.threshold);
     }
     if (input.targetMode === "fixed") {

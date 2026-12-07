@@ -44,6 +44,18 @@ export function applyPercentDiscount(price: Kopecks, percent: number): Kopecks {
   return divideRound(kopecks(price * (100 - percent)), 100);
 }
 
+const rubleText = /^(\d+)(?:[.,](\d{1,2}))?$/u;
+
+export function parseRubles(text: string): Kopecks | null {
+  const match = rubleText.exec(text.trim());
+  if (match === null) {
+    return null;
+  }
+  const [, whole, fraction = ""] = match;
+  const value = Number(whole) * kopecksPerRuble + Number(fraction.padEnd(2, "0"));
+  return Number.isSafeInteger(value) ? kopecks(value) : null;
+}
+
 export function toRubles(value: Kopecks): number {
   return value / kopecksPerRuble;
 }

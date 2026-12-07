@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { ReportDto } from "~/modules/api";
+import { networkScope } from "~/modules/ledger";
 import { money, signedMoney } from "~/ui/format";
 import { Chips } from "~/ui/kit";
 
@@ -79,7 +80,10 @@ type DailyChartProps = {
 };
 
 export function DailyChart({ days, compact = false }: DailyChartProps) {
-  const [measure, setMeasure] = useState<Measure>("result");
+  const [chosen, setChosen] = useState<Measure>("result");
+  const network = days.every((day) => day.scope === networkScope);
+  const measures = chartMeasures.filter((item) => network || item !== "cashEnd");
+  const measure = measures.find((item) => item === chosen) ?? "result";
   const [hovered, setHovered] = useState<number | null>(null);
   const { ref, width } = useWidth();
   const values = days.map((day) => day[measure]);
@@ -108,10 +112,10 @@ export function DailyChart({ days, compact = false }: DailyChartProps) {
         {compact ? null : (
           <Chips
             label="Что показать"
-            options={chartMeasures.map((value) => ({ value, label: measureLabels[value] }))}
+            options={measures.map((value) => ({ value, label: measureLabels[value] }))}
             selected={[measure]}
             onToggle={(value) => {
-              setMeasure(chartMeasures.find((item) => item === value) ?? measure);
+              setChosen(measures.find((item) => item === value) ?? measure);
             }}
           />
         )}
@@ -227,7 +231,7 @@ export function DailyChart({ days, compact = false }: DailyChartProps) {
               <span className={active.result < 0 ? styles.tipLoss : styles.tipGain}>
                 Результат {signedMoney(active.result)}
               </span>
-              <span>В кассе {money(active.cashEnd)}</span>
+              {network ? <span>В кассе {money(active.cashEnd)}</span> : null}
             </div>
           )}
         </div>
@@ -246,7 +250,7 @@ export function DailyChart({ days, compact = false }: DailyChartProps) {
                 <th>Себестоимость</th>
                 <th>Аренда и зарплата</th>
                 <th>Результат</th>
-                <th>В кассе</th>
+                {network ? <th>В кассе</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -259,7 +263,7 @@ export function DailyChart({ days, compact = false }: DailyChartProps) {
                   <td className={day.result < 0 ? styles.tipLoss : undefined}>
                     {signedMoney(day.result)}
                   </td>
-                  <td>{money(day.cashEnd)}</td>
+                  {network ? <td>{money(day.cashEnd)}</td> : null}
                 </tr>
               ))}
             </tbody>

@@ -1,6 +1,7 @@
 export {
   beforeAfter,
   decimal,
+  kopeckStep,
   money,
   operationChanges,
   signedMoney,

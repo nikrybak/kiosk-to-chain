@@ -11,6 +11,7 @@ import {
   MoneyError,
   multiply,
   negate,
+  parseRubles,
   rubles,
   subtract,
   sum,
@@ -28,6 +29,16 @@ describe("money", () => {
   it("converts rubles to kopecks", () => {
     expect(rubles(15_000)).toBe(1_500_000);
     expect(toRubles(kopecks(4_550))).toBe(45.5);
+  });
+
+  it("reads rubles typed by a person into kopecks", () => {
+    expect(parseRubles("45")).toBe(4_500);
+    expect(parseRubles(" 45,5 ")).toBe(4_550);
+    expect(parseRubles("45.05")).toBe(4_505);
+    expect(parseRubles("45.055")).toBeNull();
+    expect(parseRubles("-1")).toBeNull();
+    expect(parseRubles("")).toBeNull();
+    expect(parseRubles("9".repeat(20))).toBeNull();
   });
 
   it("does integer arithmetic", () => {

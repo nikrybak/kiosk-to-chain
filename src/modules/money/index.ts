@@ -10,6 +10,7 @@ export {
   locale,
   multiply,
   negate,
+  parseRubles,
   rubles,
   subtract,
   sum,

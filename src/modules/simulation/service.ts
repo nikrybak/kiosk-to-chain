@@ -4,13 +4,8 @@ import { getProduct, type ProductId } from "~/modules/catalog";
 import { gameConfig } from "~/modules/config";
 import type { EventService } from "~/modules/events";
 import type { InventoryService, ShopId } from "~/modules/inventory";
-import {
-  networkScope,
-  type LedgerService,
-  type PurchaseTerms,
-  type Totals,
-} from "~/modules/ledger";
-import { add, subtract, sum, zero, type Kopecks } from "~/modules/money";
+import { networkScope, type LedgerService, type PurchaseTerms } from "~/modules/ledger";
+import { add, subtract, sum, type Kopecks } from "~/modules/money";
 import type { GameState, ProgressionService, Shop } from "~/modules/progression";
 import type { ReportService } from "~/modules/reports";
 
@@ -20,20 +15,14 @@ import type { CustomerOutcome, DaySummary, GenerationSummary, Offer, SaleOutcome
 
 type Expense = "rent" | "salary";
 
-type DayCounters = {
-  customers: number;
-  sales: number;
-  unitsSold: number;
-  unitsLost: number;
+type RuleCounters = {
   rulesFired: number;
   rulesSkipped: number;
 };
 
-function emptyCounters(): DayCounters {
-  return { customers: 0, sales: 0, unitsSold: 0, unitsLost: 0, rulesFired: 0, rulesSkipped: 0 };
-}
+type SummedField = Exclude<keyof DaySummary, "day" | "unpaid" | "revenue" | "result">;
 
-function countChecks(counters: DayCounters, checks: readonly RuleCheck[]): void {
+function countChecks(counters: RuleCounters, checks: readonly RuleCheck[]): void {
   for (const check of checks) {
     if (check.status === "fired") {
       counters.rulesFired += 1;
@@ -110,8 +99,7 @@ export class SimulationService {
   }
 
   closeDay(): DaySummary {
-    const counters = emptyCounters();
-    const summary = this.closeDayInto(counters);
+    const summary = this.closeOneDay();
     this.openDay();
     return summary;
   }
@@ -123,49 +111,68 @@ export class SimulationService {
     const started = this.clock();
     const fromDay = this.progression.state().day;
     const before = this.ledger.totals(networkScope);
-    const counters = emptyCounters();
-    let result: Kopecks = zero;
-    for (let index = 0; index < days; index += 1) {
-      result = add(result, this.closeDayInto(counters).result);
+    const summaries = Array.from({ length: days }, () => {
+      const summary = this.closeOneDay();
       this.openDay();
-    }
-    const after = this.ledger.totals(networkScope);
+      return summary;
+    });
+    const total = (key: SummedField) => summaries.reduce((acc, item) => acc + item[key], 0);
     return {
       days,
       fromDay,
       toDay: fromDay + days - 1,
-      ...counters,
-      operations: after.operationsCount - before.operationsCount,
-      revenue: subtract(after.revenue, before.revenue),
-      result,
+      customers: total("customers"),
+      sales: total("sales"),
+      unitsSold: total("unitsSold"),
+      unitsLost: total("unitsLost"),
+      rulesFired: total("rulesFired"),
+      rulesSkipped: total("rulesSkipped"),
+      operations: total("operations"),
+      revenue: sum(summaries.map((item) => item.revenue)),
+      result: sum(summaries.map((item) => item.result)),
       cashBefore: before.cash,
-      cashAfter: after.cash,
+      cashAfter: this.ledger.totals(networkScope).cash,
       elapsedMs: Math.round(this.clock() - started),
     };
   }
 
-  private closeDayInto(total: DayCounters): DaySummary {
+  private closeOneDay(): DaySummary {
     const state = this.progression.state();
     const terms = this.progression.terms();
     const stage = this.progression.stage();
-    const before = this.ledger.totals(networkScope);
-    const counters = emptyCounters();
+    const counters: RuleCounters = { rulesFired: 0, rulesSkipped: 0 };
     const unpaid: Kopecks[] = [];
+    let customers = 0;
+    let unitsLost = 0;
     for (const opened of this.progression.shops()) {
       let shop = opened;
       const offers = this.offers(shop.id);
       while (shop.customersServed < shop.customersPlanned) {
-        const outcome = this.serveNext(state, shop, terms, offers);
-        this.count(counters, outcome);
+        countChecks(counters, this.serveNext(state, shop, terms, offers).checks);
         shop = { ...shop, customersServed: shop.customersServed + 1 };
       }
       shop = this.pay(state, shop, "rent", stage.rentPerDay);
       shop = this.pay(state, shop, "salary", stage.salaryPerDay);
       unpaid.push(shop.rentDebt, shop.salaryDebt);
+      customers += shop.customersServed;
+      unitsLost += this.inventory.list(shop.id).reduce((acc, item) => acc + item.lostToday, 0);
       this.progression.saveShop(shop);
       this.observe(state, shop.id);
     }
-    const summary = this.summarize(state.day, before, counters, sum(unpaid));
+    const report = this.reports.period(networkScope, state.day, state.day);
+    const summary: DaySummary = {
+      day: state.day,
+      customers,
+      sales: report.salesCount,
+      unitsSold: report.unitsSold,
+      unitsLost,
+      rulesFired: counters.rulesFired,
+      rulesSkipped: counters.rulesSkipped,
+      operations: report.operationsCount,
+      revenue: report.revenue,
+      result: report.result,
+      unpaid: sum(unpaid),
+    };
     this.events.record({
       day: state.day,
       type: "day_closed",
@@ -179,35 +186,7 @@ export class SimulationService {
       },
     });
     this.progression.save({ ...state, day: state.day + 1 });
-    for (const key of Object.keys(counters) as (keyof DayCounters)[]) {
-      total[key] += counters[key];
-    }
     return summary;
-  }
-
-  private summarize(
-    day: number,
-    before: Totals,
-    counters: DayCounters,
-    unpaid: Kopecks,
-  ): DaySummary {
-    const after = this.ledger.totals(networkScope);
-    return {
-      day,
-      ...counters,
-      operations: after.operationsCount - before.operationsCount,
-      revenue: subtract(after.revenue, before.revenue),
-      result: this.reports.period(networkScope, day, day).result,
-      unpaid,
-    };
-  }
-
-  private count(counters: DayCounters, outcome: CustomerOutcome): void {
-    counters.customers += 1;
-    counters.unitsSold += outcome.sold;
-    counters.unitsLost += outcome.lost;
-    counters.sales += outcome.operation === null ? 0 : 1;
-    countChecks(counters, outcome.checks);
   }
 
   private serveNext(

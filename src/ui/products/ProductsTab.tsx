@@ -3,10 +3,11 @@
 import { useCallback, useState } from "react";
 
 import type { PageDto, ProductDto } from "~/modules/api";
+import { uiConfig } from "~/modules/config";
 import { stockFilters, type StockFilter } from "~/modules/inventory";
-import { rubles } from "~/modules/money";
+import { kopecks, parseRubles, toRubles } from "~/modules/money";
 import { api, queryString } from "~/ui/api";
-import { beforeAfter, money, units } from "~/ui/format";
+import { beforeAfter, kopeckStep, money, units } from "~/ui/format";
 import { useGame } from "~/ui/game";
 import { Button, Chips, Dialog, Field } from "~/ui/kit";
 import { panel } from "~/ui/panel";
@@ -25,6 +26,7 @@ export function ProductsTab() {
   const [shopId, setShopId] = useState<string>("all");
   const [editing, setEditing] = useState<ProductDto | null>(null);
   const [price, setPrice] = useState("");
+  const typedPrice = parseRubles(price);
   const query = useDebounced(search);
   const multiple = game.shops.length > 1;
   const shopName = (id: number) => game.shops.find((shop) => shop.id === id)?.name ?? "";
@@ -112,6 +114,7 @@ export function ProductsTab() {
           <Field
             label="Поиск по названию"
             type="search"
+            maxLength={uiConfig.maxSearchLength}
             value={search}
             placeholder="например, вода"
             onChange={(event) => {
@@ -146,7 +149,7 @@ export function ProductsTab() {
         empty="Ничего не нашлось. Сбросьте поиск или фильтр"
         onOpen={(row) => {
           setEditing(row);
-          setPrice(String(row.price / 100));
+          setPrice(String(toRubles(kopecks(row.price))));
         }}
       />
       <Dialog
@@ -167,11 +170,11 @@ export function ProductsTab() {
             <Button
               variant="primary"
               type="submit"
-              disabled={busy}
+              disabled={busy || typedPrice === null || typedPrice < 1}
               onClick={() => {
                 const target = editing;
                 setEditing(null);
-                if (target === null) {
+                if (target === null || typedPrice === null) {
                   return;
                 }
                 void run(
@@ -179,7 +182,7 @@ export function ProductsTab() {
                     api.patch<ProductDto>("/products", {
                       shopId: target.shopId,
                       productId: target.productId,
-                      price: rubles(Math.round(Number(price))),
+                      price: typedPrice,
                     }),
                   (item) => ({
                     toast: {
@@ -203,8 +206,9 @@ export function ProductsTab() {
         <Field
           label="Цена за штуку, ₽"
           type="number"
-          min={1}
-          inputMode="numeric"
+          min={kopeckStep}
+          step={kopeckStep}
+          inputMode="decimal"
           value={price}
           onChange={(event) => {
             setPrice(event.target.value);

@@ -411,6 +411,11 @@ describe("api", () => {
       "invalid_input",
       'Поле "Включено" должно быть true или false',
     );
+    await fails(
+      rulesRoute.PATCH(send("PATCH", "/rules", { id: rule.id, threshold: 0 })),
+      400,
+      "invalid_input",
+    );
     const updated = await read<RuleDto>(
       rulesRoute.PATCH(send("PATCH", "/rules", { id: rule.id, targetMode: "fixed", target: 25 })),
     );

@@ -61,7 +61,6 @@
 }
 
 .card {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: center;
   gap: 0.1rem 0.75rem;
   padding: 0.4rem 0.9rem;
@@ -92,6 +91,18 @@
   border-top: 1px solid var(--line);
   color: var(--ink-soft);
   font-size: 0.8rem;
+}
+
+.failure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.35rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--loss);
+  font-size: 0.85rem;
 }
 
 .gain {
