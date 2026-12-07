@@ -1,0 +1,1 @@
+export { themeStyle } from "./theme";

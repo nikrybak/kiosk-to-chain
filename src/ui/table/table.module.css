@@ -1,0 +1,109 @@
+.table {
+  display: grid;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+.head {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 2px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.viewport {
+  position: relative;
+  height: min(62dvh, 40rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.body {
+  position: relative;
+}
+
+.row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: grid;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover,
+.clickable:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.end {
+  text-align: right;
+}
+
+.card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 0.1rem 0.75rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+.card > span::before {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  content: attr(data-label);
+}
+
+.card .end {
+  text-align: left;
+}
+
+.empty {
+  margin: 0;
+  padding: 2rem 1rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.status {
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.gain {
+  color: var(--gain);
+  font-weight: 650;
+}
+
+.loss {
+  color: var(--loss);
+  font-weight: 650;
+}
+
+.flat {
+  color: var(--ink-soft);
+}

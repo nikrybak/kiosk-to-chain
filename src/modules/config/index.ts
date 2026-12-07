@@ -17,4 +17,4 @@ export {
   type StageRequirement,
   type UpperStageId,
 } from "./stages";
-export { palette, uiConfig } from "./ui";
+export { crowdColors, palette, skinTones, uiConfig, weekdayNames, type PaletteColor } from "./ui";

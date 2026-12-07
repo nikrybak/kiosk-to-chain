@@ -1,0 +1,39 @@
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.formula {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.formula div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.formula dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.formula .total {
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.checks {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+.start {
+  justify-self: start;
+}

@@ -1,9 +1,8 @@
-import { gameConfig } from "~/modules/config";
+import { loadGame } from "~/modules/api";
+import { GameApp } from "~/ui/shell";
+
+export const dynamic = "force-dynamic";
 
 export default function HomePage() {
-  return (
-    <main>
-      <h1>{gameConfig.title}</h1>
-    </main>
-  );
+  return <GameApp initial={loadGame()} />;
 }

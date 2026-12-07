@@ -176,9 +176,10 @@ describe("SimulationService", () => {
       amount: rubles(14_900),
     });
     const first = simulation.closeDay();
+    const unpaid = stageDefinitions.kiosk.rentPerDay - rubles(100);
     expect(ledger.cash()).toBe(0);
-    expect(first.unpaid).toBe(rubles(200));
-    expect(progression.shop(1).rentDebt).toBe(rubles(200));
+    expect(first.unpaid).toBe(unpaid);
+    expect(progression.shop(1).rentDebt).toBe(unpaid);
     expect(
       services.events.page({ types: ["expense_unpaid"], cursor: null, limit: 5 }).items,
     ).toHaveLength(1);

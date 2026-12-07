@@ -1,0 +1,47 @@
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.rules {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.7rem 0.8rem;
+  border-left: 4px solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--rule-soft);
+}
+
+.off {
+  border-left-color: var(--line);
+  background: var(--paper);
+}
+
+.ruleHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.state {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.ruleText {
+  margin: 0;
+}
+
+.ruleActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}

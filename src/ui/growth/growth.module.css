@@ -1,0 +1,73 @@
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.conditions {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conditionHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.openings {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+
+.step {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.step strong {
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.done {
+  background: var(--gain-soft);
+}
+
+.now {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+@media (max-width: 640px) {
+  .ladder {
+    grid-template-columns: 1fr;
+  }
+}

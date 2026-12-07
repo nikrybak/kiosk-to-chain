@@ -1,0 +1,426 @@
+.scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--sky);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.badges {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.badge {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 88%);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.skyTop {
+  stop-color: var(--sky-deep);
+}
+
+.skyBottom {
+  stop-color: var(--sky);
+}
+
+.sun {
+  fill: var(--awning);
+  opacity: 0.85;
+}
+
+.skyline {
+  fill: var(--skyline);
+}
+
+.pavement {
+  fill: var(--pavement);
+}
+
+.curb {
+  fill: var(--curb);
+}
+
+.road {
+  fill: var(--street);
+}
+
+.roadLine {
+  stroke: var(--awning-alt);
+  stroke-width: 4;
+  stroke-dasharray: 28 22;
+  opacity: 0.7;
+}
+
+.neighbour {
+  opacity: 0.88;
+}
+
+.window {
+  transition: filter 300ms ease;
+}
+
+.board {
+  fill: var(--ink);
+  stroke: var(--wood);
+  stroke-width: 2;
+}
+
+.boardText {
+  fill: var(--awning);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.glass {
+  fill: var(--glass);
+  stroke: var(--wood);
+  stroke-width: 2;
+}
+
+.glare {
+  fill: #fff;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.slot {
+  fill: var(--card);
+  opacity: 0.55;
+}
+
+.stockBar {
+  transition:
+    height 500ms ease,
+    y 500ms ease;
+}
+
+.counter {
+  fill: var(--wood);
+}
+
+.debt {
+  fill: var(--loss);
+  font-size: 14px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 4px;
+}
+
+.storefront {
+  transition: opacity 200ms ease;
+}
+
+.frame {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 4;
+}
+
+.selected {
+  stroke: var(--awning);
+  stroke-dasharray: 10 6;
+}
+
+.pickable {
+  cursor: pointer;
+  outline: none;
+}
+
+.pickable:hover .frame:not(.selected) {
+  stroke: var(--line);
+}
+
+.pickable:focus-visible .frame {
+  stroke: var(--ink);
+}
+
+.pickable:not(:focus-visible) .storefront:has(.frame:not(.selected)) {
+  opacity: 0.78;
+}
+
+.seam {
+  stroke: var(--curb);
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+
+.bush {
+  pointer-events: none;
+}
+
+.lampPost {
+  fill: var(--ink-soft);
+}
+
+.lampArm {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 4;
+}
+
+.lampHead {
+  fill: var(--ink);
+}
+
+.lampLight {
+  fill: var(--awning);
+}
+
+.shadow {
+  fill: var(--ink);
+  opacity: 0.18;
+}
+
+.bag {
+  fill: var(--awning);
+  stroke: var(--wood);
+  stroke-width: 1.5;
+}
+
+.question {
+  fill: var(--loss);
+  font-size: 20px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 4px;
+}
+
+.bob {
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+.walk {
+  animation: walk 0.72s steps(8) infinite;
+}
+
+.leaveHappy {
+  animation: leaveRight var(--truck-ms) linear forwards;
+}
+
+.leaveSad {
+  animation: leaveLeft var(--truck-ms) linear forwards;
+}
+
+.truck {
+  animation: truck var(--truck-ms) ease-in-out forwards;
+}
+
+.truckBody {
+  animation: rumble 0.25s ease-in-out infinite;
+}
+
+.truckBed {
+  fill: var(--wood);
+}
+
+.truckFrame {
+  fill: var(--ink);
+}
+
+.truckCab {
+  fill: var(--truck);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.truckGlass {
+  fill: var(--glass);
+}
+
+.headlight {
+  fill: var(--awning);
+}
+
+.wheel {
+  fill: var(--ink);
+}
+
+.hub {
+  fill: var(--curb);
+}
+
+.cloudSlow {
+  animation: drift 90s linear infinite alternate;
+}
+
+.cloudFast {
+  animation: drift 60s linear infinite alternate-reverse;
+}
+
+.floater {
+  animation: floatUp var(--floater-ms) ease-out forwards;
+}
+
+.floaterText {
+  font-size: 22px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 5px;
+}
+
+.floatGain {
+  fill: var(--gain);
+}
+
+.floatLoss {
+  fill: var(--loss);
+}
+
+.floatInfo {
+  fill: var(--truck);
+}
+
+.floatRule {
+  fill: var(--rule);
+}
+
+.floatOwner {
+  fill: var(--owner);
+}
+
+.night {
+  fill: var(--night);
+  opacity: 0;
+  animation: night var(--night-ms) ease-in-out;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes walk {
+  from {
+    transform: translateX(-96px);
+  }
+
+  to {
+    transform: translateX(-864px);
+  }
+}
+
+@keyframes rumble {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-120px);
+  }
+}
+
+@keyframes leaveRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(420px);
+  }
+}
+
+@keyframes leaveLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-420px);
+  }
+}
+
+@keyframes truck {
+  0% {
+    transform: translateX(0);
+  }
+
+  40%,
+  65% {
+    transform: translateX(var(--truck-x));
+  }
+
+  100% {
+    transform: translateX(calc(var(--truck-x) + 1200px));
+  }
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+
+@keyframes night {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 640px) {
+  .badges {
+    position: static;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  .badge {
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bob,
+  .walk,
+  .truckBody,
+  .cloudSlow,
+  .cloudFast,
+  .truck,
+  .leaveHappy,
+  .leaveSad,
+  .floater,
+  .night {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
+
+  .floater {
+    animation: none;
+  }
+}

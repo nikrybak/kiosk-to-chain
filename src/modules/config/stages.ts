@@ -33,7 +33,7 @@ export const stageDefinitions: Readonly<Record<StageId, StageDefinition>> = {
     capacityPerProduct: 40,
     customerFlow: 26,
     maxRulesPerShop: 1,
-    rentPerDay: rubles(300),
+    rentPerDay: rubles(200),
     salaryPerDay: rubles(0),
     supplierDiscountPercent: 0,
     maxShops: 1,

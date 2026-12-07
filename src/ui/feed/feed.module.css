@@ -1,0 +1,77 @@
+.feed {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.empty {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.list {
+  display: grid;
+  gap: 0.45rem;
+  max-height: 26rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 4px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--card);
+}
+
+.day {
+  grid-row: span 2;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.entryTitle {
+  font-size: 0.95rem;
+}
+
+.text {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.gain {
+  border-left-color: var(--gain);
+}
+
+.loss {
+  border-left-color: var(--loss);
+}
+
+.warn {
+  border-left-color: var(--warn);
+}
+
+.rule {
+  border-left-color: var(--rule);
+  background: var(--rule-soft);
+}
+
+.milestone {
+  border-left-color: var(--awning);
+}
+
+.info {
+  border-left-color: var(--accent);
+}

@@ -1,0 +1,91 @@
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.legendBase::before,
+.legendNow::before {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.5rem;
+  margin-right: 0.35rem;
+  border-radius: 0.2rem;
+  content: "";
+}
+
+.legendBase::before {
+  background: var(--line);
+}
+
+.legendNow::before {
+  background: var(--accent);
+}
+
+.items {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.itemHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bars {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.barBase,
+.barNow {
+  height: 0.55rem;
+  border-radius: 999px;
+  transition: width 500ms ease;
+}
+
+.barBase {
+  background: var(--line);
+}
+
+.barNow {
+  background: var(--accent);
+}
+
+.numbers,
+.recent {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.examples {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples li {
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--rule-soft);
+}

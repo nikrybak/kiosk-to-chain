@@ -1,0 +1,1 @@
+export { AdaptationTab } from "./AdaptationTab";

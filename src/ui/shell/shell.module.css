@@ -1,0 +1,439 @@
+.app {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-height: 100dvh;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 0.9rem 1.5rem;
+  background: var(--ink);
+  color: var(--card);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.7rem;
+  background: var(--awning);
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.stage {
+  margin: 0.1rem 0 0;
+  color: var(--awning);
+  font-weight: 650;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.kpi {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.6rem;
+  background: rgb(255 255 255 / 8%);
+}
+
+.kpi dt {
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.8rem;
+}
+
+.kpi dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cash dd {
+  color: var(--awning);
+  font-size: 1.5rem;
+}
+
+.owner {
+  box-shadow: inset 3px 0 0 #b794e6;
+}
+
+.gain dd {
+  color: #7fd6a4;
+}
+
+.loss dd {
+  color: #ff9ea4;
+}
+
+.flat dd {
+  color: var(--card);
+}
+
+.progress {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 13rem;
+}
+
+.progressLabel {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.progress button {
+  justify-self: end;
+  color: var(--awning);
+}
+
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--paper);
+  border-bottom: 2px solid var(--line);
+}
+
+.tabList {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1.25rem;
+  overflow-x: auto;
+}
+
+.tab {
+  min-height: 3rem;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+
+.tabShort {
+  display: none;
+}
+
+.main {
+  width: 100%;
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.gameTab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.bankrupt {
+  grid-column: 1 / -1;
+  padding: 0.8rem 1rem;
+  border-radius: 0.7rem;
+  background: var(--loss-soft);
+  color: var(--loss);
+  font-weight: 650;
+}
+
+.stageColumn,
+.sideColumn {
+  display: grid;
+  gap: 1rem;
+}
+
+.shopInfo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.stockList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stockList li {
+  display: grid;
+  grid-template-columns: 0.7rem 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--card);
+  font-variant-numeric: tabular-nums;
+}
+
+.stockEmpty {
+  box-shadow: inset 0 0 0 2px var(--loss-soft);
+}
+
+.stockSwatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 0.2rem;
+}
+
+.stockName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stockQty {
+  font-weight: 700;
+}
+
+.stockPrice {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: grid;
+  gap: 0.5rem;
+  width: min(25rem, calc(100vw - 2rem));
+}
+
+.toast {
+  padding: 0.7rem 0.9rem;
+  border-left: 5px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--card);
+  box-shadow: 0 0.6rem 1.6rem rgb(20 33 61 / 22%);
+  animation: toastIn 180ms ease-out;
+}
+
+.toastHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.toastClose {
+  width: 2rem;
+  height: 2rem;
+  margin: -0.35rem -0.4rem 0 0;
+  border: none;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.toastLines {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.toast_gain {
+  border-left-color: var(--gain);
+}
+
+.toast_loss {
+  border-left-color: var(--loss);
+}
+
+.toast_warn {
+  border-left-color: var(--warn);
+}
+
+.toast_rule {
+  border-left-color: var(--rule);
+}
+
+.toast_info {
+  border-left-color: var(--truck);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 1280px) {
+  .header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .kpis {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 1023px) {
+  .gameTab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .logo {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.1rem;
+  }
+
+  .title {
+    font-size: 0.9rem;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .kpi {
+    padding: 0.3rem 0.55rem;
+  }
+
+  .kpi dt {
+    font-size: 0.72rem;
+  }
+
+  .kpi dd {
+    font-size: 0.95rem;
+  }
+
+  .cash dd {
+    font-size: 1.15rem;
+  }
+
+  .progress {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .progress > [role="progressbar"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .progressLabel {
+    font-size: 0.78rem;
+  }
+
+  .stockList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+
+  .stockList li {
+    grid-template-columns: 0.6rem 1fr auto;
+    gap: 0.35rem;
+    padding: 0.3rem 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .stockPrice {
+    display: none;
+  }
+
+  .tabs {
+    position: fixed;
+    inset: auto 0 0;
+    border-top: 2px solid var(--line);
+    border-bottom: none;
+  }
+
+  .tabList {
+    justify-content: space-between;
+    padding: 0 0.25rem;
+  }
+
+  .tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.35rem 0.05rem;
+    border-top: 3px solid transparent;
+    border-bottom: none;
+    font-size: 0.72rem;
+  }
+
+  .tab[aria-selected="true"] {
+    border-top-color: var(--accent);
+  }
+
+  .tabLong {
+    display: none;
+  }
+
+  .tabShort {
+    display: inline;
+  }
+
+  .main {
+    padding: 0.75rem 0.75rem 5rem;
+  }
+
+  .toasts {
+    right: 0.5rem;
+    bottom: 4rem;
+    width: calc(100vw - 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
