@@ -82,6 +82,7 @@ export class Database {
 
   clear(): void {
     this.transaction(() => {
+      this.connection.exec("PRAGMA defer_foreign_keys = ON");
       const tables = this.all(clearOrderSql).map((row) => String(row.name));
       for (const table of tables) {
         this.connection.exec(`DELETE FROM "${table}"`);

@@ -95,10 +95,19 @@ describe("Database", () => {
     database.close();
   });
 
-  it("clears every table and keeps the schema", () => {
+  it("clears every table, rules referenced by operations included, and keeps the schema", () => {
     logger.setSink(() => undefined);
     const database = Database.open(memoryPath);
     database.run("INSERT INTO shops (id, name, opened_day) VALUES (1, 'Ларёк', 1)");
+    database.run(
+      "INSERT INTO products VALUES ('water', 'Вода', 'вода', 'шт', 2500, 4500, 14, 'kiosk', 1)",
+    );
+    database.run(
+      "INSERT INTO rules (id, shop_id, product_id, threshold, target_mode, target, cover_days, enabled, created_day) VALUES (1, 1, 'water', 5, 'fixed', 20, 3, 1, 1)",
+    );
+    database.run(
+      "INSERT INTO operations (day, shop_id, type, source, rule_id, amount, cash_before, cash_after) VALUES (1, 1, 'purchase', 'rule', 1, -500, 1000, 500)",
+    );
     database.clear();
     const counts = tables.map((table) => database.get(`SELECT COUNT(*) AS n FROM ${table}`)?.n);
     expect(counts.every((count) => count === 0)).toBe(true);
