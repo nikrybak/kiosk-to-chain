@@ -48,10 +48,18 @@ export function toRubles(value: Kopecks): number {
   return value / kopecksPerRuble;
 }
 
-const rubleFormat = new Intl.NumberFormat("ru-RU", {
+export const locale = "ru-RU";
+
+const rubleFormat = new Intl.NumberFormat(locale, {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
 });
+
+const decimalFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+
+export function formatDecimal(value: number): string {
+  return decimalFormat.format(value).replace(/\s/gu, " ");
+}
 
 export function formatMoney(value: Kopecks): string {
   return `${rubleFormat.format(toRubles(value)).replace(/\s/gu, " ")} ₽`;

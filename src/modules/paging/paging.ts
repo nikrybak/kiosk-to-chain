@@ -1,4 +1,5 @@
 import { DomainError } from "~/modules/errors";
+import { locale } from "~/modules/money";
 
 import type { Page } from "./types";
 
@@ -36,10 +37,10 @@ export function mapPage<T, R>(page: Page<T>, map: (item: T) => R): Page<R> {
 }
 
 export function searchPattern(search: string): string {
-  const escaped = search.trim().toLocaleLowerCase("ru-RU").replace(/[!%_]/gu, "!$&");
+  const escaped = search.trim().toLocaleLowerCase(locale).replace(/[!%_]/gu, "!$&");
   return `%${escaped}%`;
 }
 
 export function searchKey(text: string): string {
-  return text.toLocaleLowerCase("ru-RU");
+  return text.toLocaleLowerCase(locale);
 }

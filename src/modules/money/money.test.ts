@@ -4,6 +4,7 @@ import {
   add,
   applyPercentDiscount,
   divideRound,
+  formatDecimal,
   formatMoney,
   formatSignedMoney,
   kopecks,
@@ -50,6 +51,7 @@ describe("money", () => {
     expect(formatMoney(kopecks(4_550))).toBe("45,5 ₽");
     expect(formatSignedMoney(kopecks(124_000))).toBe("+1 240 ₽");
     expect(formatSignedMoney(kopecks(-3_400))).toBe("-34 ₽");
+    expect(formatDecimal(12_345.678)).toBe("12 345,68");
     expect(formatSignedMoney(zero)).toBe("0 ₽");
   });
 });
