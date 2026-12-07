@@ -95,6 +95,17 @@ describe("Database", () => {
     database.close();
   });
 
+  it("clears every table and keeps the schema", () => {
+    logger.setSink(() => undefined);
+    const database = Database.open(memoryPath);
+    database.run("INSERT INTO shops (id, name, opened_day) VALUES (1, 'Ларёк', 1)");
+    database.clear();
+    const counts = tables.map((table) => database.get(`SELECT COUNT(*) AS n FROM ${table}`)?.n);
+    expect(counts.every((count) => count === 0)).toBe(true);
+    expect(database.version).toBe(migrations.length);
+    database.close();
+  });
+
   it("rejects negative stock and cash at the database level", () => {
     logger.setSink(() => undefined);
     const database = Database.open(memoryPath);

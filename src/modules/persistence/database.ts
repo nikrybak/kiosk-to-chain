@@ -8,6 +8,9 @@ import { migrations } from "./schema";
 
 export const memoryPath = ":memory:";
 
+const clearOrderSql =
+  "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite!_%' ESCAPE '!' ORDER BY rowid DESC";
+
 export type Row = Readonly<Record<string, unknown>>;
 
 export class Database {
@@ -75,6 +78,15 @@ export class Database {
     } finally {
       this.depth -= 1;
     }
+  }
+
+  clear(): void {
+    this.transaction(() => {
+      const tables = this.all(clearOrderSql).map((row) => String(row.name));
+      for (const table of tables) {
+        this.connection.exec(`DELETE FROM "${table}"`);
+      }
+    });
   }
 
   close(): void {

@@ -2,6 +2,7 @@ import { productsForStage } from "~/modules/catalog";
 import {
   branchShopName,
   newShopPrice,
+  newShopReserve,
   nextStages,
   stageDefinitions,
   stageRequirements,
@@ -9,7 +10,7 @@ import {
   type UpperStageId,
 } from "~/modules/config";
 import type { Totals } from "~/modules/ledger";
-import { formatMoney } from "~/modules/money";
+import { add, formatMoney } from "~/modules/money";
 
 import type { Condition, ExpansionOption, GameState } from "./types";
 
@@ -87,7 +88,13 @@ export function shopOption(
     return null;
   }
   const conditions = [
-    condition("cash", "Деньги на новую точку", "money", network.cash, newShopPrice),
+    condition(
+      "cash",
+      "Деньги на точку и первый завоз",
+      "money",
+      network.cash,
+      add(newShopPrice, newShopReserve),
+    ),
     condition("shops", "Свободных мест в сети", "shops", stage.maxShops - shops, 1),
   ];
   return {
@@ -97,6 +104,7 @@ export function shopOption(
     conditions,
     openings: [
       "Отдельные остатки, журнал и правила",
+      `После открытия остаётся не меньше ${formatMoney(newShopReserve)} на первый завоз`,
       `Покупателей в день: около ${stage.customerFlow}`,
       `Аренда ${formatMoney(stage.rentPerDay)} и зарплата ${formatMoney(stage.salaryPerDay)} в день`,
     ],

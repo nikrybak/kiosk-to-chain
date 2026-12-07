@@ -7,6 +7,7 @@ export { simulationConfig } from "./simulation";
 export {
   branchShopName,
   newShopPrice,
+  newShopReserve,
   nextStages,
   stageDefinitions,
   stageIds,

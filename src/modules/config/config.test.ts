@@ -6,6 +6,7 @@ import {
   automationConfig,
   gameConfig,
   newShopPrice,
+  newShopReserve,
   productDefinitions,
   simulationConfig,
   stageDefinitions,
@@ -17,7 +18,7 @@ import {
 describe("config", () => {
   it("names the game and starts with money", () => {
     expect(gameConfig.title).toBe("От ларька до торговой сети");
-    expect(gameConfig.startingCash).toBe(1_500_000);
+    expect(gameConfig.startingCash).toBe(500_000);
   });
 
   it("keeps product ids unique and sells above supplier price", () => {
@@ -37,6 +38,7 @@ describe("config", () => {
     expect(chain.maxShops).toBeGreaterThan(shop.maxShops);
     expect(stageRequirements.chain.minCash).toBeGreaterThan(stageRequirements.shop.minCash);
     expect(newShopPrice).toBeGreaterThan(0);
+    expect(newShopReserve).toBeGreaterThan(0);
   });
 
   it("keeps simulation weights consistent", () => {

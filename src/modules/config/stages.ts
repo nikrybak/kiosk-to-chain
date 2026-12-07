@@ -92,4 +92,6 @@ export const nextStages: Readonly<Record<StageId, UpperStageId | null>> = {
 
 export const newShopPrice = rubles(60_000);
 
+export const newShopReserve = rubles(30_000);
+
 export const branchShopName = "Магазин сети";
