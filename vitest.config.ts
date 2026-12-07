@@ -10,6 +10,7 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts"],
     pool: "forks",
+    fileParallelism: false,
     coverage: {
       provider: "v8",
       include: ["src/modules/**/*.ts"],

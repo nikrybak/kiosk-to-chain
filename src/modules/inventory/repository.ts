@@ -8,6 +8,7 @@ export interface InventoryRepository {
   listByShop(shopId: ShopId): readonly StockItem[];
   insert(item: StockItem): void;
   save(item: StockItem): void;
+  addDemand(shopId: ShopId, productId: ProductId, sold: number, lost: number): void;
   resetDayCounters(shopId: ShopId): void;
   page(query: StockQuery): Page<StockItem>;
 }

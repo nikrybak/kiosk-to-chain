@@ -50,6 +50,12 @@ describe("random", () => {
     expect(rng.pickWeighted<string>([], () => 1)).toBeUndefined();
   });
 
+  it("returns a fallback when nothing can be picked", () => {
+    const rng = createRng(3);
+    expect(rng.pickOr(["a", "b"], () => 0, "z")).toBe("z");
+    expect(rng.pickOr(["a"], () => 1, "z")).toBe("a");
+  });
+
   it("falls back to the last weighted item at the upper edge", () => {
     expect(
       pickWeighted(

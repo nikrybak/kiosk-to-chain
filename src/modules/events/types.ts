@@ -12,6 +12,7 @@ export const eventTypes = [
   "shop_opened",
   "price_changed",
   "adaptation_reset",
+  "expense_unpaid",
 ] as const;
 
 export type EventType = (typeof eventTypes)[number];

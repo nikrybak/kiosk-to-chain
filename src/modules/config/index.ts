@@ -5,12 +5,15 @@ export { productDefinitions, type ProductDefinition } from "./catalog";
 export { gameConfig } from "./game";
 export { simulationConfig } from "./simulation";
 export {
+  branchShopName,
   newShopPrice,
+  nextStages,
   stageDefinitions,
   stageIds,
   stageRequirements,
   type StageDefinition,
   type StageId,
   type StageRequirement,
+  type UpperStageId,
 } from "./stages";
 export { palette, uiConfig } from "./ui";

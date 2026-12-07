@@ -7,7 +7,7 @@ export type StageId = (typeof stageIds)[number];
 export type StageDefinition = {
   readonly id: StageId;
   readonly name: string;
-  readonly shopKind: string;
+  readonly headShopName: string;
   readonly capacityPerProduct: number;
   readonly customerFlow: number;
   readonly maxRulesPerShop: number;
@@ -29,7 +29,7 @@ export const stageDefinitions: Readonly<Record<StageId, StageDefinition>> = {
   kiosk: {
     id: "kiosk",
     name: "Ларёк",
-    shopKind: "Ларёк",
+    headShopName: "Ларёк",
     capacityPerProduct: 40,
     customerFlow: 26,
     maxRulesPerShop: 1,
@@ -37,58 +37,59 @@ export const stageDefinitions: Readonly<Record<StageId, StageDefinition>> = {
     salaryPerDay: rubles(0),
     supplierDiscountPercent: 0,
     maxShops: 1,
-    openings: ["Продажа с прилавка", "Ручные поставки и одно правило автозаказа"],
+    openings: ["Прилавок на улице и ручные поставки"],
   },
   shop: {
     id: "shop",
     name: "Магазин",
-    shopKind: "Магазин",
+    headShopName: "Магазин",
     capacityPerProduct: 150,
     customerFlow: 78,
     maxRulesPerShop: 5,
-    rentPerDay: rubles(1200),
-    salaryPerDay: rubles(1500),
+    rentPerDay: rubles(1_200),
+    salaryPerDay: rubles(1_500),
     supplierDiscountPercent: 0,
     maxShops: 1,
-    openings: [
-      "Хлеб, молоко, кофе, яблоки и сыр",
-      "Больше покупателей и склад побольше",
-      "Продавец на зарплате",
-    ],
+    openings: ["Продавец на зарплате"],
   },
   chain: {
     id: "chain",
     name: "Торговая сеть",
-    shopKind: "Магазин сети",
+    headShopName: "Головной магазин",
     capacityPerProduct: 150,
     customerFlow: 78,
     maxRulesPerShop: 5,
-    rentPerDay: rubles(1200),
-    salaryPerDay: rubles(1500),
+    rentPerDay: rubles(1_200),
+    salaryPerDay: rubles(1_500),
     supplierDiscountPercent: 8,
     maxShops: 4,
-    openings: [
-      "Новые точки с отдельными остатками и журналом",
-      "Скидка поставщика на все закупки сети",
-      "Правила автозаказа на каждую точку",
-      "Отчёт по сети и по каждой точке",
-    ],
+    openings: ["Новые точки с отдельными остатками и журналом", "Отчёт по сети и по каждой точке"],
   },
 };
 
-export const stageRequirements: Readonly<Record<Exclude<StageId, "kiosk">, StageRequirement>> = {
+export const stageRequirements: Readonly<Record<UpperStageId, StageRequirement>> = {
   shop: {
-    minCash: rubles(30000),
-    minRevenue: rubles(60000),
+    minCash: rubles(30_000),
+    minRevenue: rubles(60_000),
     minDaysOnPreviousStage: 5,
-    price: rubles(20000),
+    price: rubles(20_000),
   },
   chain: {
-    minCash: rubles(150000),
-    minRevenue: rubles(400000),
+    minCash: rubles(150_000),
+    minRevenue: rubles(400_000),
     minDaysOnPreviousStage: 15,
-    price: rubles(60000),
+    price: rubles(60_000),
   },
+};
+
+export type UpperStageId = Exclude<StageId, "kiosk">;
+
+export const nextStages: Readonly<Record<StageId, UpperStageId | null>> = {
+  kiosk: "shop",
+  shop: "chain",
+  chain: null,
 };
 
 export const newShopPrice = rubles(60_000);
+
+export const branchShopName = "Магазин сети";

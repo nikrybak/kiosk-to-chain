@@ -17,6 +17,10 @@ export function optionalInt(row: Row, column: string): number | null {
   return value === null ? null : Number(value);
 }
 
+export function optionalReal(row: Row, column: string): number | null {
+  return row[column] === null ? null : real(row, column);
+}
+
 export function optionalText(row: Row, column: string): string | null {
   const value = row[column];
   return value === null ? null : text(row, column);

@@ -31,8 +31,23 @@ export type PurchaseTerms = {
   readonly discountPercent: number;
 };
 
+export type PurchaseDone = {
+  readonly status: "done";
+  readonly operation: Operation;
+  readonly partial: boolean;
+};
+
+export type PurchaseAttempt =
+  | PurchaseDone
+  | {
+      readonly status: "rejected";
+      readonly need: Kopecks;
+      readonly have: Kopecks;
+      readonly lines: readonly LineDraft[];
+    };
+
 export type PurchaseOutcome =
-  | { readonly status: "done"; readonly operation: Operation; readonly partial: boolean }
+  | PurchaseDone
   | {
       readonly status: "rejected";
       readonly need: Kopecks;
@@ -77,21 +92,13 @@ export class PurchaseService {
     });
   }
 
-  purchase(request: PurchaseRequest, terms: PurchaseTerms): PurchaseOutcome {
+  tryPurchase(request: PurchaseRequest, terms: PurchaseTerms): PurchaseAttempt {
     const lines = this.quote(request, terms);
     const need = sum(lines.map((line) => multiply(line.unitPrice, line.qty)));
     const have = this.ledger.cash();
     const affordable = need <= have ? lines : this.shrink(lines, have);
     if (affordable.length === 0) {
-      const event = this.events.record({
-        day: request.day,
-        shopId: request.shopId,
-        type: "purchase_rejected",
-        ruleId: request.ruleId,
-        productId: lines.length === 1 ? lines[0].productId : null,
-        payload: { need, have, units: lines.reduce((total, line) => total + line.qty, 0) },
-      });
-      return { status: "rejected", need, have, event };
+      return { status: "rejected", need, have, lines };
     }
     const operation = this.ledger.post({
       type: "purchase",
@@ -102,6 +109,26 @@ export class PurchaseService {
       lines: affordable,
     });
     return { status: "done", operation, partial: affordable !== lines };
+  }
+
+  purchase(request: PurchaseRequest, terms: PurchaseTerms): PurchaseOutcome {
+    const attempt = this.tryPurchase(request, terms);
+    if (attempt.status === "done") {
+      return attempt;
+    }
+    const event = this.events.record({
+      day: request.day,
+      shopId: request.shopId,
+      type: "purchase_rejected",
+      ruleId: request.ruleId,
+      productId: attempt.lines.length === 1 ? attempt.lines[0].productId : null,
+      payload: {
+        need: attempt.need,
+        have: attempt.have,
+        units: attempt.lines.reduce((total, line) => total + line.qty, 0),
+      },
+    });
+    return { status: "rejected", need: attempt.need, have: attempt.have, event };
   }
 
   private shrink(lines: readonly LineDraft[], cash: Kopecks): readonly LineDraft[] {

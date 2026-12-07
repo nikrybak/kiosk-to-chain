@@ -114,7 +114,7 @@ describe("InventoryService", () => {
   it("counts daily demand and resets it", () => {
     const item = service.require(1, "water");
     service.save(receive(item, 4, rubles(25)));
-    service.countDemand(service.require(1, "water"), 2, 1);
+    service.countDemand(1, "water", 2, 1);
     expect(service.require(1, "water")).toMatchObject({ qty: 4, soldToday: 2, lostToday: 1 });
     service.resetDay(1);
     expect(service.require(1, "water")).toMatchObject({ soldToday: 0, lostToday: 0 });

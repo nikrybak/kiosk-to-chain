@@ -206,6 +206,8 @@ describe("LedgerService", () => {
     const period = subtractTotals(ledger.totalsAt(1, 3), ledger.totalsAt(1, 2));
     expect(period).toMatchObject({ revenue: 13_500, unitsSold: 3, salesCount: 1, purchases: 0 });
     expect(ledger.totals(9)).toEqual(emptyTotals);
+    database.run("DELETE FROM totals WHERE scope = 0");
+    expect(ledger.cash()).toBe(0);
   });
 
   it("finds operations and pages them newest first with filters", () => {

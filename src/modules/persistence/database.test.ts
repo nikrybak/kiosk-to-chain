@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { logger } from "~/modules/logger";
 
 import { Database, memoryPath } from ".";
-import { bool, int, optionalInt, optionalText, real, text } from "./rows";
+import { bool, int, optionalInt, optionalReal, optionalText, real, text } from "./rows";
 import { migrations } from "./schema";
 
 const tables = [
@@ -57,7 +57,7 @@ describe("Database", () => {
     const path = join(folder, "nested", "game.sqlite");
     const first = Database.open(path);
     first.run(
-      "INSERT INTO game (id, seed, day, stage, stage_since_day) VALUES (1, ?, ?, ?, ?)",
+      "INSERT INTO game (id, seed, day, stage, stage_since_day, starting_cash) VALUES (1, ?, ?, ?, ?, 0)",
       7,
       1,
       "kiosk",
@@ -125,5 +125,7 @@ describe("Database", () => {
     expect(optionalText(row, "d")).toBeNull();
     expect(optionalText(row, "c")).toBe("x");
     expect(bool(row, "e")).toBe(true);
+    expect(optionalReal(row, "d")).toBeNull();
+    expect(optionalReal(row, "b")).toBe(2.5);
   });
 });

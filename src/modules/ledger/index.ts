@@ -33,10 +33,13 @@ export {
   type OperationSource,
   type OperationType,
   type Scope,
+  type ScopePair,
   type Totals,
 } from "./types";
 export {
   PurchaseService,
+  type PurchaseAttempt,
+  type PurchaseDone,
   type PurchaseItem,
   type PurchaseOutcome,
   type PurchaseRequest,

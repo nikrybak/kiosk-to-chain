@@ -2,6 +2,7 @@ export type Rng = {
   readonly next: () => number;
   readonly int: (minInclusive: number, maxInclusive: number) => number;
   readonly pickWeighted: <T>(items: readonly T[], weightOf: (item: T) => number) => T | undefined;
+  readonly pickOr: <T>(items: readonly T[], weightOf: (item: T) => number, fallback: T) => T;
 };
 
 const uint32 = 0x1_0000_0000;
@@ -50,5 +51,6 @@ export function createRng(seed: number): Rng {
     int: (minInclusive, maxInclusive) =>
       minInclusive + Math.floor(next() * (maxInclusive - minInclusive + 1)),
     pickWeighted: (items, weightOf) => pickWeighted(next, items, weightOf),
+    pickOr: (items, weightOf, fallback) => pickWeighted(next, items, weightOf) ?? fallback,
   };
 }

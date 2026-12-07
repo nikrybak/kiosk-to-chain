@@ -5,7 +5,8 @@ export const migrations: readonly string[] = [
     seed INTEGER NOT NULL,
     day INTEGER NOT NULL CHECK (day >= 1),
     stage TEXT NOT NULL,
-    stage_since_day INTEGER NOT NULL
+    stage_since_day INTEGER NOT NULL,
+    starting_cash INTEGER NOT NULL CHECK (starting_cash >= 0)
   );
 
   CREATE TABLE shops (
@@ -13,7 +14,9 @@ export const migrations: readonly string[] = [
     name TEXT NOT NULL,
     opened_day INTEGER NOT NULL,
     customers_planned INTEGER NOT NULL DEFAULT 0 CHECK (customers_planned >= 0),
-    customers_served INTEGER NOT NULL DEFAULT 0 CHECK (customers_served >= 0)
+    customers_served INTEGER NOT NULL DEFAULT 0 CHECK (customers_served >= 0),
+    rent_debt INTEGER NOT NULL DEFAULT 0 CHECK (rent_debt >= 0),
+    salary_debt INTEGER NOT NULL DEFAULT 0 CHECK (salary_debt >= 0)
   );
 
   CREATE TABLE products (
@@ -101,6 +104,8 @@ export const migrations: readonly string[] = [
     created_day INTEGER NOT NULL,
     fired_count INTEGER NOT NULL DEFAULT 0,
     skipped_count INTEGER NOT NULL DEFAULT 0,
+    last_skip_day INTEGER,
+    last_skip_reason TEXT,
     deleted INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
   );
 

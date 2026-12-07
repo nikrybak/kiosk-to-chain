@@ -28,6 +28,8 @@ export type Scope = number;
 
 export const networkScope: Scope = 0;
 
+export type ScopePair = readonly [Scope, Scope];
+
 export type LineDraft = {
   readonly productId: ProductId;
   readonly qty: number;

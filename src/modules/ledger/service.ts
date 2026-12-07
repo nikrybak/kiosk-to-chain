@@ -44,7 +44,7 @@ export class LedgerService {
 
   openScope(scope: Scope, day: number, cash: Kopecks): void {
     this.repository.saveTotals(scope, startingTotals(cash));
-    this.repository.snapshotDay(day, scope);
+    this.repository.snapshotDay(day, [scope, scope]);
   }
 
   totals(scope: Scope): Totals {
@@ -52,7 +52,7 @@ export class LedgerService {
   }
 
   cash(): Kopecks {
-    return this.totals(networkScope).cash;
+    return this.repository.cash();
   }
 
   totalsAt(scope: Scope, day: number): Totals {
@@ -82,10 +82,9 @@ export class LedgerService {
       cashAfter,
       lines: prepared.lines,
     });
-    for (const scope of [draft.shopId, networkScope]) {
-      this.repository.saveTotals(scope, applyOperation(this.totals(scope), operation));
-      this.repository.snapshotDay(draft.day, scope);
-    }
+    const scopes = [draft.shopId, networkScope] as const;
+    this.repository.accumulate(scopes, applyOperation(emptyTotals, operation));
+    this.repository.snapshotDay(draft.day, scopes);
     return operation;
   }
 

@@ -59,10 +59,8 @@ export class InventoryService {
     return item;
   }
 
-  countDemand(item: StockItem, sold: number, lost: number): StockItem {
-    const next = { ...item, soldToday: item.soldToday + sold, lostToday: item.lostToday + lost };
-    this.repository.save(next);
-    return next;
+  countDemand(shopId: ShopId, productId: ProductId, sold: number, lost: number): void {
+    this.repository.addDemand(shopId, productId, sold, lost);
   }
 
   resetDay(shopId: ShopId): void {
