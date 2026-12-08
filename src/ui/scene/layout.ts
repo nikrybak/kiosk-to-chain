@@ -2,17 +2,33 @@ import type { ShopDto } from "~/modules/api";
 import type { StageId } from "~/modules/config";
 
 export const sceneSize = {
-  width: 960,
-  height: 400,
-  ground: 292,
-  feet: 312,
-  margin: 40,
-  gap: 28,
-  roadLine: 370,
-  personHeight: 78,
-  queueStep: 38,
-  floaterTop: 64,
+  height: 640,
+  ground: 500,
+  feet: 520,
+  margin: 20,
+  gap: 48,
+  roadLine: 592,
+  personHeight: 84,
+  queueStep: 40,
+  floaterTop: 170,
+  branchWidth: 250,
+  managerRoom: 84,
 } as const;
+
+export const zoneIds = ["warehouse", "office", "column", "shops", "billboard", "site"] as const;
+
+export type ZoneId = (typeof zoneIds)[number];
+
+const zoneWidths: Readonly<Record<ZoneId, number>> = {
+  warehouse: 184,
+  office: 150,
+  column: 52,
+  shops: 450,
+  billboard: 160,
+  site: 180,
+};
+
+export type Zone = { readonly x: number; readonly width: number };
 
 export type Building = {
   readonly x: number;
@@ -30,6 +46,13 @@ export type Placement = Building & {
   readonly door: number;
 };
 
+export type World = {
+  readonly width: number;
+  readonly zones: Readonly<Record<ZoneId, Zone>>;
+  readonly placements: readonly Placement[];
+  readonly manager: number;
+};
+
 type Plan = { readonly cols: number; readonly rows: number; readonly tile: number };
 
 const plans: Readonly<Record<StageId, Plan>> = {
@@ -39,8 +62,6 @@ const plans: Readonly<Record<StageId, Plan>> = {
 };
 
 const roofShare = 0.5;
-const kioskStart = 0.42;
-const neighbourPlan: Plan = { cols: 3, rows: 3, tile: 50 };
 
 export function building(x: number, tile: number, cols: number, rows: number): Building {
   const roof = tile * roofShare;
@@ -69,28 +90,40 @@ function doorOf(place: Building, stage: StageId): number {
     : column(place, place.cols - 2) + place.tile / 2;
 }
 
-export function placeShops(stage: StageId, shops: readonly ShopDto[]): readonly Placement[] {
+function zonesFor(shops: number): { zones: Record<ZoneId, Zone>; width: number } {
+  const widths = { ...zoneWidths, shops: zoneWidths.shops + (shops - 1) * sceneSize.branchWidth };
+  const starts = zoneIds.reduce<readonly number[]>(
+    (list, _, index) =>
+      index === 0
+        ? [sceneSize.margin]
+        : [...list, list[index - 1] + widths[zoneIds[index - 1]] + sceneSize.gap],
+    [],
+  );
+  const zones = Object.fromEntries(
+    zoneIds.map((id, index) => [id, { x: starts[index], width: widths[id] }]),
+  ) as Record<ZoneId, Zone>;
+  return { zones, width: zones.site.x + zones.site.width + sceneSize.margin };
+}
+
+function placeShops(stage: StageId, shops: readonly ShopDto[], zone: Zone): readonly Placement[] {
   const plan = plans[stage];
-  const room = sceneSize.width - sceneSize.margin * 2 - sceneSize.gap * (shops.length - 1);
+  const room = zone.width - sceneSize.managerRoom - sceneSize.gap * shops.length;
   const tile = Math.min(plan.tile, room / shops.length / plan.cols);
   const width = tile * plan.cols;
   const used = width * shops.length + sceneSize.gap * (shops.length - 1);
-  const start = stage === "kiosk" ? sceneSize.width * kioskStart : (sceneSize.width - used) / 2;
+  const start = zone.x + zone.width - sceneSize.managerRoom - used;
   return shops.map((shop, index) => {
     const place = building(start + index * (width + sceneSize.gap), tile, plan.cols, plan.rows);
     return { ...place, shop, index, door: doorOf(place, stage) };
   });
 }
 
-export function placeNeighbours(placements: readonly Placement[]): readonly Building[] {
-  if (placements.length !== 1) {
-    return [];
-  }
-  const [only] = placements;
-  const { cols, rows, tile } = neighbourPlan;
-  const width = cols * tile;
-  return [
-    building(only.x - sceneSize.gap - width * 1.5, tile, cols, rows),
-    building(only.x + only.width + sceneSize.gap + tile, tile, cols, rows + 1),
-  ];
+export function worldLayout(stage: StageId, shops: readonly ShopDto[]): World {
+  const { zones, width } = zonesFor(Math.max(1, shops.length));
+  return {
+    width,
+    zones,
+    placements: placeShops(stage, shops, zones.shops),
+    manager: zones.shops.x + zones.shops.width - sceneSize.managerRoom / 2,
+  };
 }

@@ -1,25 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { GameDto } from "~/modules/api";
 import { ActionPanel } from "~/ui/actions";
 import { AdaptationTab } from "~/ui/adaptation";
 import { AutomationTab } from "~/ui/automation";
-import { RecentDays } from "~/ui/chart";
-import { Feed } from "~/ui/feed";
-import { GameProvider, useGame } from "~/ui/game";
+import { GameProvider, useGame, useNarrow } from "~/ui/game";
 import { GrowthTab } from "~/ui/growth";
+import { Sheet, SheetSection } from "~/ui/kit";
 import { OperationsTab } from "~/ui/operations";
 import { ProductsTab } from "~/ui/products";
 import { ReportTab } from "~/ui/report";
-import { Scene } from "~/ui/scene";
+import { placeOf, Scene, type PlaceId } from "~/ui/scene";
 
-import { Header } from "./Header";
+import { EventLog } from "./EventLog";
+import { Hotbar } from "./Hotbar";
+import { Hud } from "./Hud";
+import { PlaceBar } from "./PlaceBar";
 import styles from "./shell.module.css";
-import { ShopSwitcher } from "./ShopSwitcher";
-import { tabs, type TabId } from "./tabs";
 import { Toasts } from "./Toasts";
+
+const rooms: Readonly<Record<PlaceId, () => ReactNode>> = {
+  products: () => <ProductsTab />,
+  operations: () => <OperationsTab />,
+  report: () => <ReportTab />,
+  automation: () => <AutomationTab />,
+  adaptation: () => <AdaptationTab />,
+  growth: () => <GrowthTab />,
+};
 
 function Bankrupt() {
   const { game } = useGame();
@@ -32,73 +41,58 @@ function Bankrupt() {
   return (
     <p className={styles.bankrupt} role="alert">
       Касса пуста и полки пустые: закупиться не на что, а аренда копится долгом. Это банкротство.
-      Нажмите {'"Новая игра"'} вверху и заведите правило автозаказа, чтобы полки не пустели
+      Начните новую игру кнопкой со стрелкой вверху и заведите у управляющего правило автозаказа
     </p>
   );
 }
 
-function GameTab({ onExpand }: Readonly<{ onExpand: () => void }>) {
-  return (
-    <div className={styles.gameTab}>
-      <Bankrupt />
-      <div className={styles.stageColumn}>
-        <Scene />
-        <ShopSwitcher />
-        <RecentDays />
-      </div>
-      <div className={styles.sideColumn}>
-        <ActionPanel onExpand={onExpand} />
-        <Feed
-          title="Что происходит"
-          empty={
-            'Здесь появятся итоги дня, ушедшие без покупки и срабатывания правил. Закупки и продажи - во вкладке "Операции"'
-          }
-        />
-      </div>
-    </div>
-  );
-}
-
 function Shell() {
-  const [tab, setTab] = useState<TabId>("game");
+  const [place, setPlace] = useState<PlaceId | null>(null);
   const { busy } = useGame();
-  const goGrowth = () => {
-    setTab("growth");
+  const narrow = useNarrow();
+  const close = () => {
+    setPlace(null);
   };
+  const current = place === null ? null : placeOf(place);
 
   return (
     <div className={styles.app} aria-busy={busy}>
-      <Header />
-      <nav className={styles.tabs} aria-label="Разделы">
-        <div className={styles.tabList} role="tablist">
-          {tabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`tab-${item.id}`}
-              aria-selected={tab === item.id}
-              aria-controls="tab-panel"
-              className={styles.tab}
-              onClick={() => {
-                setTab(item.id);
-              }}
-            >
-              <span className={styles.tabLong}>{item.label}</span>
-              <span className={styles.tabShort}>{item.short}</span>
-            </button>
-          ))}
-        </div>
-      </nav>
-      <main className={styles.main} id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === "game" ? <GameTab onExpand={goGrowth} /> : null}
-        {tab === "products" ? <ProductsTab /> : null}
-        {tab === "operations" ? <OperationsTab /> : null}
-        {tab === "report" ? <ReportTab /> : null}
-        {tab === "automation" ? <AutomationTab /> : null}
-        {tab === "adaptation" ? <AdaptationTab /> : null}
-        {tab === "growth" ? <GrowthTab /> : null}
+      <main className={styles.world}>
+        <Scene onOpen={setPlace} />
+        <Hud onOpen={setPlace} />
+        <EventLog />
+        <Bankrupt />
+        {current === null ? null : (
+          <Sheet title={current.title} hint={current.hint} icon={current.icon} onClose={close}>
+            {rooms[current.id]()}
+          </Sheet>
+        )}
       </main>
+      <footer className={styles.dock}>
+        {narrow ? null : <Hotbar />}
+        <div className={styles.commands}>
+          <ActionPanel
+            menu={(closeMenu) => (
+              <>
+                <SheetSection title="Места на улице">
+                  <PlaceBar
+                    current={place}
+                    grid
+                    onOpen={(id) => {
+                      closeMenu();
+                      setPlace(id);
+                    }}
+                  />
+                </SheetSection>
+                <SheetSection title="Полки">
+                  <Hotbar wrap />
+                </SheetSection>
+              </>
+            )}
+          />
+          {narrow ? null : <PlaceBar current={place} onOpen={setPlace} />}
+        </div>
+      </footer>
       <Toasts />
     </div>
   );

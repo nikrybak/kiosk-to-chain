@@ -15,11 +15,12 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
+    "lint:scene": "vitest run src/ui/scene",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test --project=wide --project=narrow",
     "screenshots": "npm run build && playwright test --project=screenshots-wide --project=screenshots-narrow",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run e2e"
+    "check": "npm run format:check && npm run lint && npm run lint:scene && npm run typecheck && npm run test:coverage && npm run build && npm run e2e"
   },
   "dependencies": {
     "next": "^16.5.1",

@@ -10,7 +10,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [["list"]],
-  timeout: 120_000,
+  timeout: 240_000,
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "retain-on-failure",

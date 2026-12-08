@@ -3,7 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { automationConfig } from "~/modules/config";
 
 const maxRounds = 120;
-type TabId = "game" | "products" | "operations" | "report" | "automation" | "adaptation" | "growth";
+type PlaceId =
+  "street" | "products" | "operations" | "report" | "automation" | "adaptation" | "growth";
 
 function kopecksOf(text: string): number {
   return Math.round(Number(text.replace(/[^\d,-]/gu, "").replace(",", ".")) * 100);
@@ -15,11 +16,6 @@ async function cash(page: Page): Promise<number> {
 
 async function ownerTaken(page: Page): Promise<number> {
   return kopecksOf(await page.getByTestId("owner-taken").innerText());
-}
-
-async function openTab(page: Page, id: TabId): Promise<void> {
-  await page.locator(`#tab-${id}`).click();
-  await expect(page.locator(`#tab-${id}`)).toHaveAttribute("aria-selected", "true");
 }
 
 function dialog(page: Page, title: string | RegExp): Locator {
@@ -41,9 +37,44 @@ async function clearToasts(page: Page): Promise<void> {
   }
 }
 
+async function openMenuFor(page: Page, target: Locator): Promise<void> {
+  if ((await target.count()) === 0) {
+    await page.getByRole("button", { name: "Меню", exact: true }).click();
+  }
+}
+
+async function closeSheet(page: Page): Promise<void> {
+  const close = page.getByRole("button", { name: "Закрыть окно" });
+  if ((await close.count()) > 0) {
+    await close.click();
+  }
+}
+
+async function command(page: Page, name: string): Promise<void> {
+  const button = page.getByRole("button", { name, exact: true });
+  await openMenuFor(page, button);
+  await button.click();
+}
+
+async function openPlace(page: Page, id: PlaceId): Promise<void> {
+  await clearToasts(page);
+  await closeSheet(page);
+  if (id === "street") {
+    return;
+  }
+  const place = page.locator(`#place-${id}`);
+  await openMenuFor(page, place);
+  await place.click();
+  await expect(page.getByRole("button", { name: "Закрыть окно" })).toBeVisible();
+}
+
 async function stockList(page: Page): Promise<readonly number[]> {
-  const items = page.getByRole("list", { name: /^Остатки/ }).getByRole("listitem");
-  const texts = await items.allInnerTexts();
+  const list = page.getByRole("list", { name: /^Остатки/ });
+  await openMenuFor(page, list);
+  const texts = await list.getByRole("listitem").allInnerTexts();
+  if ((await page.getByRole("dialog", { name: "Меню" }).count()) > 0) {
+    await closeSheet(page);
+  }
   return texts.map((text) => Number(/(\d+)\s*шт/u.exec(text)?.[1] ?? Number.NaN));
 }
 
@@ -68,7 +99,7 @@ async function orderByForecast(page: Page): Promise<number> {
 }
 
 async function generate(page: Page, days: number): Promise<void> {
-  await page.getByRole("button", { name: "Сгенерировать дни" }).click();
+  await command(page, "Сгенерировать дни");
   const box = dialog(page, "Сгенерировать дни");
   await box.getByLabel("Сколько дней сыграть").fill(String(days));
   await box.getByRole("button", { name: "Сыграть дни" }).click();
@@ -77,7 +108,7 @@ async function generate(page: Page, days: number): Promise<void> {
 
 async function expandWhenReady(page: Page, title: string): Promise<void> {
   for (let round = 0; round < maxRounds; round += 1) {
-    await openTab(page, "growth");
+    await openPlace(page, "growth");
     const card = page.getByRole("region", { name: title });
     const button = card.getByRole("button", { name: title });
     if ((await button.count()) > 0 && (await button.isEnabled())) {
@@ -85,7 +116,7 @@ async function expandWhenReady(page: Page, title: string): Promise<void> {
       await expect(toast(page, /^(Новый этап открыт|Открыта точка)/u)).toBeVisible();
       return;
     }
-    await openTab(page, "game");
+    await openPlace(page, "street");
     await clearToasts(page);
     await orderByForecast(page);
     await generate(page, automationConfig.defaultCoverDays);
@@ -176,7 +207,7 @@ test("C1: от поставки до сети с честным учётом", a
   await test.step("4. продать больше, чем есть: отказ с понятным текстом", async () => {
     const cashBefore = await cash(page);
     const stockBefore = await stockList(page);
-    await page.getByRole("button", { name: "Продать вручную" }).click();
+    await command(page, "Продать вручную");
     const box = dialog(page, "Продать вручную");
     await box.getByLabel("Количество").fill("999");
     await box.getByRole("button", { name: "Продать" }).click();
@@ -208,7 +239,7 @@ test("C1: от поставки до сети с честным учётом", a
   });
 
   await test.step('6. правило "меньше 5, заказать до 20"', async () => {
-    await openTab(page, "automation");
+    await openPlace(page, "automation");
     const form = page.getByRole("region", { name: "Новое правило" });
     await form.getByLabel("Если остаток меньше, шт").fill("5");
     await form.getByLabel("Заказать до, шт").fill("20");
@@ -218,9 +249,9 @@ test("C1: от поставки до сети с честным учётом", a
   });
 
   await test.step("7. 30 дней: правило срабатывало", async () => {
-    await openTab(page, "game");
+    await openPlace(page, "street");
     await generate(page, 30);
-    await openTab(page, "automation");
+    await openPlace(page, "automation");
     await expect(page.getByRole("region", { name: "Журнал срабатываний" })).toContainText(
       "сработало",
     );
@@ -228,7 +259,7 @@ test("C1: от поставки до сети с честным учётом", a
   });
 
   await test.step("8. сверка зелёная", async () => {
-    await openTab(page, "report");
+    await openPlace(page, "report");
     await page.getByRole("button", { name: "Сверить итоги с записями" }).click();
     await expect(page.getByTestId("reconciliation-verdict")).toHaveText(/^Всё сходится/u);
     await clearToasts(page);
@@ -237,26 +268,27 @@ test("C1: от поставки до сети с честным учётом", a
   await test.step("9. забрать деньги: забрано выросло, результат не изменился", async () => {
     const result = await reportResult(page);
     const owner = await ownerTaken(page);
-    await openTab(page, "game");
-    await page.getByRole("button", { name: "Забрать деньги" }).click();
+    await openPlace(page, "street");
+    await command(page, "Забрать деньги");
     const box = dialog(page, "Забрать деньги себе");
     await box.getByLabel("Сумма, ₽").fill("100");
     await box.getByRole("button", { name: "Забрать" }).click();
     await expect(toast(page, /^Забрано себе/u)).toBeVisible();
     await expect.poll(() => ownerTaken(page)).toBe(owner + 10_000);
-    await openTab(page, "report");
+    await openPlace(page, "report");
     await expect.poll(() => reportResult(page)).toBe(result);
     await expect(page.getByTestId("report-owner")).not.toHaveText("0 ₽");
     await clearToasts(page);
   });
 
   await test.step("10. магазин, затем сеть и новая точка", async () => {
-    await openTab(page, "game");
+    await openPlace(page, "street");
     await expandWhenReady(page, 'Перейти на этап "Магазин"');
     await expect(page.getByText(/^Магазин, день/u)).toBeVisible();
     await expandWhenReady(page, 'Перейти на этап "Торговая сеть"');
     await expandWhenReady(page, "Открыть новую точку сети");
-    await openTab(page, "game");
+    await openPlace(page, "street");
+    await clearToasts(page);
     const points = page.getByRole("group", { name: "Точка" }).getByRole("button");
     await expect(points).toHaveCount(2);
     await points.first().click();
@@ -264,15 +296,15 @@ test("C1: от поставки до сети с честным учётом", a
   });
 
   await test.step('11. адаптация сдвинула веса, правило "по прогнозу" заказывает иначе, сброс вернул базу', async () => {
-    await openTab(page, "adaptation");
+    await openPlace(page, "adaptation");
     const product = await mostShiftedProduct(page);
-    await openTab(page, "automation");
+    await openPlace(page, "automation");
     const form = page.getByRole("region", { name: "Новое правило" });
     await form.getByRole("combobox").selectOption({ label: product });
     await form.getByRole("button", { name: "По прогнозу спроса" }).click();
     await form.getByRole("button", { name: "Создать правило" }).click();
     await expect(toast(page, "Правило создано")).toBeVisible();
-    await openTab(page, "adaptation");
+    await openPlace(page, "adaptation");
     const [target, baseTarget] = await forecastTargets(page);
     expect(target).not.toBe(baseTarget);
     await page.getByRole("button", { name: "Сбросить адаптацию" }).click();
@@ -289,7 +321,7 @@ test("C1: от поставки до сети с честным учётом", a
   });
 
   await test.step("12. перезагрузка: всё на месте", async () => {
-    await openTab(page, "game");
+    await openPlace(page, "street");
     const cashBefore = await page.getByTestId("cash").innerText();
     const stage = await page.getByText(/^Торговая сеть, день/u).innerText();
     await page.reload();

@@ -21,8 +21,7 @@ const measureLabels: Readonly<Record<Measure, string>> = {
 
 const frame = {
   minWidth: 280,
-  fullHeight: 240,
-  compactHeight: 150,
+  height: 240,
   left: 72,
   right: 12,
   top: 14,
@@ -76,10 +75,9 @@ function scaleFor(values: readonly number[], height: number) {
 
 type DailyChartProps = {
   readonly days: readonly ReportDto[];
-  readonly compact?: boolean;
 };
 
-export function DailyChart({ days, compact = false }: DailyChartProps) {
+export function DailyChart({ days }: DailyChartProps) {
   const [chosen, setChosen] = useState<Measure>("result");
   const network = days.every((day) => day.scope === networkScope);
   const measures = chartMeasures.filter((item) => network || item !== "cashEnd");
@@ -87,7 +85,7 @@ export function DailyChart({ days, compact = false }: DailyChartProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const { ref, width } = useWidth();
   const values = days.map((day) => day[measure]);
-  const height = compact ? frame.compactHeight : frame.fullHeight;
+  const { height } = frame;
   const { y, ticks } = scaleFor(values, height);
   const plotWidth = width - frame.left - frame.right;
   const band = plotWidth / Math.max(1, days.length);
@@ -106,19 +104,15 @@ export function DailyChart({ days, compact = false }: DailyChartProps) {
   return (
     <section className={styles.chart} aria-label="График по дням" ref={ref}>
       <div className={styles.head}>
-        <h3 className={styles.title}>
-          {measureLabels[measure]} {compact ? `за последние ${String(days.length)} дн.` : "по дням"}
-        </h3>
-        {compact ? null : (
-          <Chips
-            label="Что показать"
-            options={measures.map((value) => ({ value, label: measureLabels[value] }))}
-            selected={[measure]}
-            onToggle={(value) => {
-              setChosen(measures.find((item) => item === value) ?? measure);
-            }}
-          />
-        )}
+        <h3 className={styles.title}>{measureLabels[measure]} по дням</h3>
+        <Chips
+          label="Что показать"
+          options={measures.map((value) => ({ value, label: measureLabels[value] }))}
+          selected={[measure]}
+          onToggle={(value) => {
+            setChosen(measures.find((item) => item === value) ?? measure);
+          }}
+        />
       </div>
       {days.length === 0 ? (
         <p className={styles.empty}>Дней в периоде нет</p>
@@ -239,7 +233,7 @@ export function DailyChart({ days, compact = false }: DailyChartProps) {
       {measure === "result" && days.length > 0 ? (
         <p className={styles.note}>Столбик выше нуля - день в плюсе, ниже нуля - в минусе</p>
       ) : null}
-      {compact || days.length === 0 ? null : (
+      {days.length === 0 ? null : (
         <details className={styles.table}>
           <summary>Таблица по дням</summary>
           <table>

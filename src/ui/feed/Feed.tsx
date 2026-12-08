@@ -14,9 +14,10 @@ type FeedProps = {
   readonly title: string;
   readonly types?: readonly EventType[];
   readonly empty: string;
+  readonly compact?: boolean;
 };
 
-export function Feed({ title, types = [], empty }: FeedProps) {
+export function Feed({ title, types = [], empty, compact = false }: FeedProps) {
   const { revision } = useGame();
   const [entries, setEntries] = useState<readonly FeedEntryDto[]>([]);
   const filter = types.join(",");
@@ -38,8 +39,8 @@ export function Feed({ title, types = [], empty }: FeedProps) {
   }, [revision, filter]);
 
   return (
-    <section className={styles.feed} aria-label={title}>
-      <h2 className={styles.title}>{title}</h2>
+    <section className={[styles.feed, compact ? styles.compact : ""].join(" ")} aria-label={title}>
+      {compact ? null : <h2 className={styles.title}>{title}</h2>}
       {entries.length === 0 ? (
         <p className={styles.empty}>{empty}</p>
       ) : (

@@ -50,7 +50,7 @@ async function shoot(page: Page, name: string, project: string): Promise<void> {
   });
 }
 
-test("скриншоты всех вкладок", async ({ page, request }, info) => {
+test("скриншоты улицы и всех мест", async ({ page, request }, info) => {
   const project = info.project.name.replace("screenshots-", "");
   const problems: string[] = [];
   page.on("console", (message) => {
@@ -98,12 +98,31 @@ test("скриншоты всех вкладок", async ({ page, request }, inf
   await page.waitForTimeout(700);
   await shoot(page, "game", project);
 
+  const dismiss = page.getByRole("status").getByRole("button", { name: "Закрыть" });
+  while ((await dismiss.count()) > 0) {
+    await dismiss.first().click();
+  }
+  const menu = page.getByRole("button", { name: "Меню", exact: true });
+  if ((await menu.count()) > 0) {
+    await menu.click();
+    await shoot(page, "menu", project);
+    await page.getByRole("button", { name: "Закрыть окно" }).click();
+  }
+
   for (const tab of tabs) {
     const close = page.getByRole("status").getByRole("button", { name: "Закрыть" });
     while ((await close.count()) > 0) {
       await close.first().click();
     }
-    await page.locator(`#tab-${tab.id}`).click();
+    const leave = page.getByRole("button", { name: "Закрыть окно" });
+    if ((await leave.count()) > 0) {
+      await leave.click();
+    }
+    const place = page.locator(`#place-${tab.id}`);
+    if ((await place.count()) === 0) {
+      await page.getByRole("button", { name: "Меню", exact: true }).click();
+    }
+    await place.click();
     await page.waitForLoadState("networkidle");
     if (tab.id === "report") {
       await page.getByRole("button", { name: "Сверить итоги с записями" }).click();

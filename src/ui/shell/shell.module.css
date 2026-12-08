@@ -1,238 +1,336 @@
 .app {
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  min-height: 100dvh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--dock);
 }
 
-.header {
+.world {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hud {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 1rem 2rem;
-  padding: 0.9rem 1.5rem;
-  background: var(--ink);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  pointer-events: none;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.plate,
+.purse,
+.quest,
+.logToggle {
+  border: 2px solid rgb(255 255 255 / 22%);
+  border-radius: 0.9rem;
+  background: rgb(27 38 44 / 84%);
+  box-shadow: 0 0.3rem 0 rgb(0 0 0 / 25%);
   color: var(--card);
 }
 
-.brand {
+.plate {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.45rem;
 }
 
-.logo {
+.emblem {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.7rem;
-  background: var(--awning);
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--accent);
   color: var(--ink);
-  font-size: 1.4rem;
-  font-weight: 800;
 }
 
 .title {
   margin: 0;
   font-size: 1.05rem;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
-.stage {
-  margin: 0.1rem 0 0;
+.weekday {
   color: var(--awning);
-  font-weight: 650;
-}
-
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-}
-
-.kpi {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 0.6rem;
-  background: rgb(255 255 255 / 8%);
-}
-
-.kpi dt {
-  color: rgb(255 255 255 / 72%);
   font-size: 0.8rem;
+  font-weight: 600;
 }
 
-.kpi dd {
+.purses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 750;
+}
+
+.purse {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.45rem;
+  min-width: 8.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.5rem;
+}
+
+.purse svg {
+  grid-row: span 2;
+}
+
+.purse dt {
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.purse dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
 .cash dd {
   color: var(--awning);
-  font-size: 1.5rem;
 }
 
 .owner {
-  box-shadow: inset 3px 0 0 #b794e6;
+  border-color: var(--owner);
+}
+
+.owner dd {
+  color: var(--owner-soft);
 }
 
 .gain dd {
-  color: #7fd6a4;
+  color: var(--gain-soft);
 }
 
 .loss dd {
-  color: #ff9ea4;
+  color: var(--loss-soft);
 }
 
-.flat dd {
-  color: var(--card);
+.loss {
+  border-color: var(--loss);
 }
 
-.progress {
+.hudRight {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.quest {
   display: grid;
   gap: 0.35rem;
-  min-width: 13rem;
-}
-
-.progressLabel {
-  margin: 0;
-  font-size: 0.85rem;
-}
-
-.progress button {
-  justify-self: end;
-  color: var(--awning);
-}
-
-.tabs {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--paper);
-  border-bottom: 2px solid var(--line);
-}
-
-.tabList {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0 1.25rem;
-  overflow-x: auto;
-}
-
-.tab {
-  min-height: 3rem;
-  padding: 0.5rem 0.9rem;
-  border: none;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  color: var(--ink-soft);
+  width: 15rem;
+  padding: 0.45rem 0.75rem 0.55rem;
   font: inherit;
-  font-weight: 650;
-  white-space: nowrap;
+  text-align: left;
   cursor: pointer;
 }
 
-.tab[aria-selected="true"] {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
+.quest:hover {
+  border-color: var(--awning);
 }
 
-.tabShort {
-  display: none;
+.questReady {
+  border-color: var(--gain);
+  animation: glow 1.4s ease-in-out infinite;
 }
 
-.main {
-  width: 100%;
-  max-width: 96rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 2rem;
-}
-
-.gameTab {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-}
-
-.bankrupt {
-  grid-column: 1 / -1;
-  padding: 0.8rem 1rem;
-  border-radius: 0.7rem;
-  background: var(--loss-soft);
-  color: var(--loss);
-  font-weight: 650;
-}
-
-.stageColumn,
-.sideColumn {
-  display: grid;
-  gap: 1rem;
-}
-
-.shopInfo {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.stockList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stockList li {
-  display: grid;
-  grid-template-columns: 0.7rem 1fr auto auto;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.5rem;
-  background: var(--card);
-  font-variant-numeric: tabular-nums;
-}
-
-.stockEmpty {
-  box-shadow: inset 0 0 0 2px var(--loss-soft);
-}
-
-.stockSwatch {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 0.2rem;
-}
-
-.stockName {
+.questTitle {
   overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.stockQty {
-  font-weight: 700;
+.roundButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid rgb(255 255 255 / 22%);
+  border-radius: 50%;
+  background: rgb(27 38 44 / 84%);
+  color: var(--card);
+  cursor: pointer;
 }
 
-.stockPrice {
-  color: var(--ink-soft);
+.roundButton:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.points {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 90%);
+}
+
+.log {
+  position: absolute;
+  top: 5.6rem;
+  left: 1rem;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.4rem;
+  width: min(23rem, calc(100% - 2rem));
+  max-height: 42%;
+}
+
+.logToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  font: inherit;
   font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.log > section {
+  min-height: 0;
+  overflow: auto;
+}
+
+.bankrupt {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 6;
+  width: min(34rem, calc(100% - 2rem));
+  padding: 1rem 1.2rem;
+  border: 3px solid var(--loss);
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--loss);
+  font-weight: 650;
+  transform: translate(-50%, -50%);
+}
+
+.dock {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem 0.6rem;
+  border-top: 4px solid var(--wood);
+  background: var(--dock);
+}
+
+.hotbar {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.hotbarWrap {
+  flex-wrap: wrap;
+  justify-content: start;
+  overflow: visible;
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  flex: none;
+  width: 5.6rem;
+  padding: 0.2rem 0.3rem 0.35rem;
+  overflow: hidden;
+  border: 2px solid rgb(255 255 255 / 14%);
+  border-radius: 0.6rem;
+  background: var(--dock-raised);
+  color: var(--card);
+}
+
+.slotPrice {
+  justify-self: end;
+  color: var(--awning);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.slotName {
+  overflow: hidden;
+  max-width: 100%;
+  color: rgb(255 255 255 / 75%);
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slotQty {
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.slotFill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--gain);
+}
+
+.slotEmpty {
+  border-color: var(--loss);
+  background: rgb(184 50 59 / 28%);
+}
+
+.commands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.placeBar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
 }
 
 .toasts {
   position: fixed;
+  top: 6.5rem;
   right: 1rem;
-  bottom: 1rem;
-  z-index: 20;
+  z-index: 40;
   display: grid;
   gap: 0.5rem;
   width: min(25rem, calc(100vw - 2rem));
+  pointer-events: none;
 }
 
 .toast {
@@ -260,6 +358,7 @@
   color: var(--ink-soft);
   font-size: 1.3rem;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .toastLines {
@@ -300,172 +399,127 @@
   }
 }
 
-@media (max-width: 1280px) {
-  .header {
-    grid-template-columns: 1fr auto;
-  }
-
-  .kpis {
-    grid-column: 1 / -1;
-    grid-row: 2;
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 0.9rem var(--gain);
   }
 }
 
-@media (max-width: 1023px) {
-  .gameTab {
-    display: flex;
-    flex-direction: column;
+@media (max-width: 1280px) {
+  .hud {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .stageColumn,
-  .sideColumn {
-    display: contents;
+  .purses {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: start;
   }
 
-  .stageColumn > :nth-child(1) {
-    order: 1;
+  .log {
+    top: 9.2rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .commands {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
   }
 
-  .sideColumn > :nth-child(1) {
-    order: 2;
+  .slotName {
+    display: none;
   }
 
-  .stageColumn > :nth-child(2) {
-    order: 3;
+  .slot {
+    width: 4.3rem;
   }
 
-  .stageColumn > :nth-child(3) {
-    order: 4;
-  }
-
-  .sideColumn > :nth-child(2) {
-    order: 5;
+  .hotbar {
+    justify-content: start;
   }
 }
 
 @media (max-width: 640px) {
-  .toastLines {
-    max-height: 6.2rem;
-    overflow-y: auto;
-    font-size: 0.82rem;
+  .hud {
+    gap: 0.4rem;
+    padding: 0.5rem;
   }
 
-  .header {
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem;
-    padding: 0.6rem 0.75rem;
+  .plate {
+    padding: 0.25rem 0.6rem 0.25rem 0.3rem;
   }
 
-  .logo {
-    width: 2.25rem;
-    height: 2.25rem;
-    font-size: 1.1rem;
+  .emblem {
+    width: 2rem;
+    height: 2rem;
   }
 
   .title {
     font-size: 0.9rem;
   }
 
-  .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.35rem;
+  .weekday {
+    font-size: 0.7rem;
   }
 
-  .kpi {
-    padding: 0.3rem 0.55rem;
+  .quest {
+    width: auto;
+    min-width: 0;
+    max-width: 9rem;
   }
 
-  .kpi dt {
-    font-size: 0.72rem;
-  }
-
-  .kpi dd {
-    font-size: 0.95rem;
-  }
-
-  .cash dd {
-    font-size: 1.15rem;
-  }
-
-  .progress {
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr auto;
-    align-items: center;
+  .hudRight {
+    justify-content: end;
     min-width: 0;
   }
 
-  .progress > [role="progressbar"] {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .progressLabel {
-    font-size: 0.78rem;
-  }
-
-  .stockList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .purses {
     gap: 0.3rem;
   }
 
-  .stockList li {
-    grid-template-columns: 0.6rem 1fr auto;
-    gap: 0.35rem;
-    padding: 0.3rem 0.45rem;
-    font-size: 0.82rem;
-  }
-
-  .stockPrice {
-    display: none;
-  }
-
-  .tabs {
-    position: fixed;
-    inset: auto 0 0;
-    border-top: 2px solid var(--line);
-    border-bottom: none;
-  }
-
-  .tabList {
-    justify-content: space-between;
-    padding: 0 0.25rem;
-  }
-
-  .tab {
-    flex: 1 1 0;
+  .purse {
     min-width: 0;
-    min-height: 3.25rem;
-    padding: 0.35rem 0.05rem;
-    border-top: 3px solid transparent;
-    border-bottom: none;
-    font-size: 0.72rem;
+    padding: 0.2rem 0.5rem 0.2rem 0.3rem;
   }
 
-  .tab[aria-selected="true"] {
-    border-top-color: var(--accent);
-  }
-
-  .tabLong {
+  .purse dt {
     display: none;
   }
 
-  .tabShort {
-    display: inline;
+  .purse dd {
+    font-size: 0.9rem;
   }
 
-  .main {
-    padding: 0.75rem 0.75rem 5rem;
+  .purse svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .log {
+    top: 7rem;
+    left: 0.5rem;
+  }
+
+  .dock {
+    padding: 0.4rem 0.4rem 0.5rem;
   }
 
   .toasts {
+    top: 0.5rem;
     right: 0.5rem;
-    bottom: 4rem;
     width: calc(100vw - 1rem);
+  }
+
+  .toastLines {
+    max-height: 30dvh;
+    overflow: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
+  .toast,
+  .questReady {
     animation: none;
   }
 }

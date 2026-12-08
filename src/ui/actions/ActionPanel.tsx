@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { gameConfig, uiConfig } from "~/modules/config";
 import { parseRubles } from "~/modules/money";
 import { kopeckStep, money, units } from "~/ui/format";
-import { useGame } from "~/ui/game";
-import { Button, Dialog, Field, kit } from "~/ui/kit";
+import { useGame, useNarrow } from "~/ui/game";
+import type { IconName } from "~/ui/icons";
+import { Button, CommandButton, Dialog, Field, kit, Sheet, SheetSection } from "~/ui/kit";
 
 import styles from "./actions.module.css";
 import { PurchaseDialog } from "./PurchaseDialog";
@@ -14,12 +15,24 @@ import { useActions } from "./useActions";
 
 type Open = "purchase" | "sell" | "generate" | "withdraw" | null;
 
+type Command = {
+  readonly label: string;
+  readonly short: string;
+  readonly icon: IconName;
+  readonly badge?: number;
+  readonly disabled?: boolean;
+  readonly main?: boolean;
+  readonly onClick: () => void;
+};
+
+type ActionPanelProps = { readonly menu: (close: () => void) => ReactNode };
+
 function readInteger(value: string): number {
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) ? parsed : 0;
 }
 
-export function ActionPanel({ onExpand }: Readonly<{ onExpand: () => void }>) {
+export function ActionPanel({ menu }: ActionPanelProps) {
   const { busy, shop, game } = useGame();
   const actions = useActions();
   const [open, setOpen] = useState<Open>(null);
@@ -28,63 +41,113 @@ export function ActionPanel({ onExpand }: Readonly<{ onExpand: () => void }>) {
   const withdrawal = parseRubles(amount);
   const [sellProduct, setSellProduct] = useState(shop.stock[0]?.productId ?? "");
   const [sellQty, setSellQty] = useState("1");
+  const narrow = useNarrow();
+  const [menuOpen, setMenuOpen] = useState(false);
   const close = () => {
     setOpen(null);
   };
-  const ready = game.options.some((option) => option.ready);
+  const closeMenu = () => {
+    setMenuOpen(false);
+  };
+
+  const commands: readonly Command[] = [
+    {
+      label: "Принять поставку",
+      short: "Завоз",
+      icon: "truck",
+      main: true,
+      onClick: () => {
+        setOpen("purchase");
+      },
+    },
+    {
+      label: `Обслужить покупателя, в очереди ${String(shop.queue)}`,
+      short: "Клиент",
+      icon: "person",
+      badge: shop.queue,
+      main: true,
+      disabled: shop.queue === 0,
+      onClick: () => void actions.serve(),
+    },
+    {
+      label: "Продать вручную",
+      short: "Продать",
+      icon: "hand",
+      onClick: () => {
+        setSellProduct(shop.stock[0]?.productId ?? "");
+        setOpen("sell");
+      },
+    },
+    {
+      label: "Следующий день",
+      short: "Ночь",
+      icon: "moon",
+      main: true,
+      onClick: () => void actions.nextDay(),
+    },
+    {
+      label: "Сгенерировать дни",
+      short: "Дни",
+      icon: "forward",
+      onClick: () => {
+        setOpen("generate");
+      },
+    },
+    {
+      label: "Забрать деньги",
+      short: "Себе",
+      icon: "piggy",
+      onClick: () => {
+        setOpen("withdraw");
+      },
+    },
+  ];
+
+  const button = (command: Command, before?: () => void) => (
+    <CommandButton
+      key={command.short}
+      icon={command.icon}
+      label={command.label}
+      short={command.short}
+      badge={command.badge}
+      disabled={busy || command.disabled === true}
+      onClick={() => {
+        before?.();
+        command.onClick();
+      }}
+    />
+  );
 
   return (
-    <section className={styles.panel} aria-label="Действия">
-      <Button
-        variant="primary"
-        disabled={busy}
-        onClick={() => {
-          setOpen("purchase");
-        }}
-      >
-        Принять поставку
-      </Button>
-      <Button
-        variant="primary"
-        disabled={busy || shop.queue === 0}
-        onClick={() => void actions.serve()}
-      >
-        Обслужить покупателя
-        <span className={styles.count} aria-label={`в очереди ${String(shop.queue)}`}>
-          {shop.queue}
-        </span>
-      </Button>
-      <Button
-        disabled={busy}
-        onClick={() => {
-          setSellProduct(shop.stock[0]?.productId ?? "");
-          setOpen("sell");
-        }}
-      >
-        Продать вручную
-      </Button>
-      <Button disabled={busy} onClick={() => void actions.nextDay()}>
-        Следующий день
-      </Button>
-      <Button
-        disabled={busy}
-        onClick={() => {
-          setOpen("generate");
-        }}
-      >
-        Сгенерировать дни
-      </Button>
-      <Button
-        disabled={busy}
-        onClick={() => {
-          setOpen("withdraw");
-        }}
-      >
-        Забрать деньги
-      </Button>
-      <Button className={styles.wide} variant={ready ? "primary" : "secondary"} onClick={onExpand}>
-        {ready ? "Расширить бизнес: можно!" : "Расширить бизнес"}
-      </Button>
+    <section
+      className={[styles.panel, narrow ? styles.compact : ""].join(" ")}
+      aria-label="Действия"
+    >
+      {commands
+        .filter((command) => !narrow || command.main === true)
+        .map((command) => button(command))}
+      {narrow ? (
+        <CommandButton
+          icon="menu"
+          label="Меню"
+          short="Меню"
+          onClick={() => {
+            setMenuOpen(true);
+          }}
+        />
+      ) : null}
+      {narrow && menuOpen ? (
+        <Sheet title="Меню" hint="действия, места на улице и полки" icon="menu" onClose={closeMenu}>
+          <SheetSection title="Касса и время">
+            <div className={kit.sheetGrid}>
+              {commands
+                .filter((command) => command.main !== true)
+                .map((command) => button(command, closeMenu))}
+            </div>
+          </SheetSection>
+          {menu(closeMenu)}
+        </Sheet>
+      ) : null}
 
       <PurchaseDialog open={open === "purchase"} onClose={close} />
 

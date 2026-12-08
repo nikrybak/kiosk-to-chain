@@ -170,3 +170,201 @@
 .meterDone {
   background: var(--gain);
 }
+
+.command {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 3.75rem;
+  padding: 0.35rem 0.25rem 0.3rem;
+  border: 2px solid rgb(255 255 255 / 10%);
+  border-bottom: 4px solid rgb(0 0 0 / 45%);
+  border-radius: 0.8rem;
+  background: var(--dock-raised);
+  color: var(--card);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    transform 80ms ease;
+}
+
+.command:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.command:active:not(:disabled) {
+  border-bottom-width: 2px;
+  transform: translateY(2px);
+}
+
+.command:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.command[aria-pressed="true"] {
+  border-color: var(--awning);
+  background: var(--accent);
+}
+
+.commandLabel {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .command {
+    min-height: 3.3rem;
+    padding: 0.25rem 0.1rem;
+  }
+
+  .commandLabel {
+    font-size: 0.66rem;
+  }
+}
+
+.commandBadge {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.2rem;
+  min-width: 1.5rem;
+  padding: 0.05rem 0.35rem;
+  border: 2px solid var(--dock);
+  border-radius: 999px;
+  background: var(--awning);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  background: rgb(20 33 61 / 38%);
+}
+
+.sheet {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(74rem, 100%);
+  height: 100%;
+  overflow: hidden;
+  border: 4px solid var(--wood);
+  border-radius: 1.1rem;
+  background: var(--paper);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 35%);
+  animation: sheetIn 180ms ease-out;
+}
+
+.sheetHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--dock);
+  color: var(--card);
+}
+
+.sheetIcon {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 0.7rem;
+  background: var(--dock-raised);
+}
+
+.sheetTitle {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.sheetHint {
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.85rem;
+}
+
+.sheetBody {
+  overflow: auto;
+  padding: 1rem;
+}
+
+.sheetClose {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid rgb(255 255 255 / 22%);
+  border-radius: 50%;
+  background: var(--dock-raised);
+  color: var(--card);
+  cursor: pointer;
+}
+
+.sheetClose:hover {
+  background: var(--accent);
+}
+
+.sheetSection {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.sheetSectionTitle {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.sheetGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@media (max-width: 640px) {
+  .veil {
+    position: fixed;
+    z-index: 30;
+    padding: 0;
+  }
+
+  .sheet {
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .sheetBody {
+    padding: 0.75rem 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}

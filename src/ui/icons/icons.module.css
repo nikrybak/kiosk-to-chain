@@ -1,0 +1,79 @@
+.icon,
+.product {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.product {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.gold {
+  fill: var(--awning);
+}
+
+.pink {
+  fill: var(--piggy);
+}
+
+.green {
+  fill: var(--gain-soft);
+}
+
+.blue {
+  fill: var(--rule-soft);
+}
+
+.dark {
+  fill: var(--ink);
+}
+
+.dot {
+  fill: currentColor;
+}
+
+.skin {
+  fill: var(--skin);
+}
+
+.teal {
+  fill: var(--accent-soft);
+}
+
+.wood {
+  fill: var(--crate);
+}
+
+.paper {
+  fill: var(--card);
+}
+
+.red {
+  fill: var(--loss);
+}
+
+.shine {
+  stroke: rgb(255 255 255 / 70%);
+}
+
+.wrap {
+  fill: rgb(255 255 255 / 55%);
+}
+
+.label {
+  fill: var(--sticker);
+}
+
+.leaf {
+  fill: var(--leaf);
+}
+
+.hole {
+  fill: rgb(0 0 0 / 14%);
+  stroke: none;
+}

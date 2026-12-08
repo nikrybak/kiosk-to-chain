@@ -75,3 +75,32 @@
 .info {
   border-left-color: var(--accent);
 }
+
+.compact .list {
+  max-height: 100%;
+  gap: 0.3rem;
+}
+
+.compact .entry {
+  padding: 0.35rem 0.55rem;
+  background: rgb(255 255 255 / 92%);
+}
+
+.compact .rule {
+  background: var(--rule-soft);
+}
+
+.compact .entryTitle {
+  font-size: 0.85rem;
+}
+
+.compact .text {
+  font-size: 0.78rem;
+}
+
+.compact .empty {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 92%);
+  font-size: 0.85rem;
+}
