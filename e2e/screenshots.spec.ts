@@ -47,6 +47,7 @@ async function shoot(page: Page, name: string, project: string): Promise<void> {
   await page.screenshot({
     path: `${shots}/${project}-${name}.png`,
     fullPage: project === "wide",
+    animations: "disabled",
   });
 }
 
